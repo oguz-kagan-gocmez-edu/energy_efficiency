@@ -17,6 +17,7 @@ presentation/       slides and speaking notes
 docs/               working plan, literature notes and results (PROJECT_PLAN.md)
 articles/           list of reference papers with links (PDFs not included)
 make_submission.sh  builds the source code .zip for the course submission
+experiments/        extra experiment: stronger boosting models with nested CV
 ```
 
 ## How to run

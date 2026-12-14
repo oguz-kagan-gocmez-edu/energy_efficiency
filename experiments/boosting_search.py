@@ -1,0 +1,159 @@
+"""Extra experiment: can stronger boosting models and a wider search lower the error on random splits?
+
+Compares XGBoost, LightGBM, scikit-learn's HistGradientBoosting and a wider search for scikit-learn's
+GradientBoosting, with all eight inputs and without the redundant surface area input.
+
+The error is measured with nested CV, as in main.ipynb section 6.3: the data is split into 10 outer folds, and
+for each fold the whole randomized search (5-fold inner CV) runs on the other 9 folds only, so the test fold is
+never seen while choosing the settings.
+
+Needs two extra packages: pip install xgboost lightgbm (on macOS also: brew install libomp).
+
+Run from any folder, for example from the repository root:
+    python3 experiments/boosting_search.py                 # full run
+    python3 experiments/boosting_search.py --n-iter 5 --outer-folds 1 --models xgboost   # quick check
+"""
+
+import argparse
+import os
+import time
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")  # one thread per model; the search runs settings in parallel
+
+import numpy as np
+import pandas as pd
+from lightgbm import LGBMRegressor
+from scipy.stats import loguniform
+from sklearn.ensemble import GradientBoostingRegressor, HistGradientBoostingRegressor
+from sklearn.model_selection import KFold, RandomizedSearchCV
+from xgboost import XGBRegressor
+
+RANDOM_STATE = 42
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_FILE = os.path.join(REPO_ROOT, "data", "ENB2012_data.csv")
+COLUMN_NAMES = {
+    "X1": "relative_compactness", "X2": "surface_area", "X3": "wall_area", "X4": "roof_area",
+    "X5": "overall_height", "X6": "orientation", "X7": "glazing_area", "X8": "glazing_area_distribution",
+    "Y1": "heating_load", "Y2": "cooling_load",
+}
+FEATURES = list(COLUMN_NAMES.values())[:8]
+TARGETS = ["heating_load", "cooling_load"]
+FEATURE_SETS = {
+    "all_inputs": FEATURES,
+    "without_surface_area": [f for f in FEATURES if f != "surface_area"],
+}
+
+N_TREES = [300, 500, 1000, 2000, 3000]
+SEARCH_SPACES = {
+    "xgboost": (
+        XGBRegressor(random_state=RANDOM_STATE, n_jobs=1, tree_method="hist"),
+        {
+            "n_estimators": N_TREES,
+            "learning_rate": loguniform(0.005, 0.3),
+            "max_depth": [2, 3, 4, 5, 6, 8],
+            "min_child_weight": [1, 2, 3, 5, 10],
+            "subsample": [0.6, 0.8, 1.0],
+            "colsample_bytree": [0.6, 0.8, 1.0],
+            "reg_lambda": loguniform(1e-3, 10),
+            "reg_alpha": loguniform(1e-4, 1),
+        },
+    ),
+    "lightgbm": (
+        LGBMRegressor(random_state=RANDOM_STATE, n_jobs=1, subsample_freq=1, verbose=-1),
+        {
+            "n_estimators": N_TREES,
+            "learning_rate": loguniform(0.005, 0.3),
+            "num_leaves": [7, 15, 31, 63],
+            "max_depth": [-1, 3, 4, 6, 8],
+            "min_child_samples": [2, 5, 10, 20],
+            "subsample": [0.6, 0.8, 1.0],
+            "colsample_bytree": [0.6, 0.8, 1.0],
+            "reg_lambda": loguniform(1e-3, 10),
+        },
+    ),
+    "hist_gradient_boosting": (
+        HistGradientBoostingRegressor(random_state=RANDOM_STATE, early_stopping=False),
+        {
+            "max_iter": [300, 500, 1000, 2000],
+            "learning_rate": loguniform(0.005, 0.3),
+            "max_leaf_nodes": [7, 15, 31, 63],
+            "max_depth": [None, 3, 4, 6, 8],
+            "min_samples_leaf": [2, 5, 10, 20],
+            "l2_regularization": loguniform(1e-4, 10),
+        },
+    ),
+    "gradient_boosting_wide": (
+        GradientBoostingRegressor(random_state=RANDOM_STATE),
+        {
+            "n_estimators": [500, 1000, 2000, 3000],
+            "learning_rate": loguniform(0.005, 0.3),
+            "max_depth": [2, 3, 4, 5, 6, 8],
+            "min_samples_leaf": [1, 2, 3, 5, 10],
+            "subsample": [0.6, 0.8, 1.0],
+            "max_features": [None, 0.8, 0.6],
+        },
+    ),
+}
+
+
+def load_data():
+    df = pd.read_csv(DATA_FILE, sep=";", decimal=",").dropna(how="all").rename(columns=COLUMN_NAMES)
+    return df
+
+
+def make_search(name, n_iter):
+    model, space = SEARCH_SPACES[name]
+    return RandomizedSearchCV(
+        model, space, n_iter=n_iter, scoring="neg_mean_absolute_error",
+        cv=KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE),
+        random_state=RANDOM_STATE, n_jobs=-1,
+    )
+
+
+def nested_mae(name, X, y, n_iter, outer_folds):
+    """Mean test MAE over the outer folds, and the settings chosen in each fold."""
+    outer = KFold(n_splits=10, shuffle=True, random_state=RANDOM_STATE)  # same outer folds as main.ipynb
+    maes, settings = [], []
+    for k, (train, test) in enumerate(outer.split(X)):
+        if k >= outer_folds:
+            break
+        search = make_search(name, n_iter).fit(X.iloc[train], y.iloc[train])
+        maes.append(np.abs(y.iloc[test].to_numpy() - search.predict(X.iloc[test])).mean())
+        settings.append(search.best_params_)
+    return float(np.mean(maes)), float(np.std(maes)), settings
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--n-iter", type=int, default=200, help="settings tried per search (default 200)")
+    parser.add_argument("--outer-folds", type=int, default=10, help="outer folds to run, 1-10 (default 10)")
+    parser.add_argument("--models", nargs="+", default=list(SEARCH_SPACES), choices=list(SEARCH_SPACES))
+    parser.add_argument("--targets", nargs="+", default=TARGETS, choices=TARGETS)
+    parser.add_argument("--feature-sets", nargs="+", default=list(FEATURE_SETS), choices=list(FEATURE_SETS))
+    parser.add_argument("--out", default=os.path.join(REPO_ROOT, "experiments", "results", "boosting_search.csv"))
+    args = parser.parse_args()
+
+    df = load_data()
+    rows = []
+    for target in args.targets:
+        for feature_set in args.feature_sets:
+            X = df[FEATURE_SETS[feature_set]]
+            for name in args.models:
+                start = time.time()
+                mae, std, settings = nested_mae(name, X, df[target], args.n_iter, args.outer_folds)
+                minutes = (time.time() - start) / 60
+                rows.append({"target": target, "features": feature_set, "model": name,
+                             "MAE_nested": round(mae, 3), "MAE_std": round(std, 3),
+                             "outer_folds": args.outer_folds, "n_iter": args.n_iter,
+                             "minutes": round(minutes, 2), "settings_fold1": settings[0]})
+                print(f"{target:13s} {feature_set:21s} {name:23s} MAE {mae:.3f} ± {std:.3f}  ({minutes:.1f} min)",
+                      flush=True)
+
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    pd.DataFrame(rows).to_csv(args.out, index=False)
+    print(f"\nSaved {args.out}")
+    print("For comparison (main.ipynb, nested): gradient boosting 0.21 heating, 0.41 cooling.")
+
+
+if __name__ == "__main__":
+    main()
