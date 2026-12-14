@@ -257,7 +257,6 @@ Idea 1 is done; ideas 2–5 were not tested and are left as future work:
       been read. Cite it again (e.g. in Related Work of the midterm report) only after reading the original paper; its numbers
       (MAE 0.24 heating, 0.89 cooling) are known only second-hand from Sajjad et al. (2020), Table 7.
 - [ ] Final report: write the Acknowledgment (still a placeholder), finalize the text and recompile the PDF.
-- [ ] Check the completed weeks in the schedule table (final report Table I and slide 3), especially the midterm report.
 - [ ] Open the slides once in PowerPoint, rehearse, and give the presentation live online on January 7, 2027 (10–15 min, camera on).
 - [ ] Run `./make_submission.sh` and submit the `.zip` with the final report and the slides on LMS.
 - [x] ≥ 5 references: done (13 in `reports/project_plan.tex`). To find more Related Work, good starting points: the article itself, its reference list (e.g. Breiman's random
