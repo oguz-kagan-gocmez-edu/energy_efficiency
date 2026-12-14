@@ -19,6 +19,7 @@ Run from any folder, for example from the repository root:
 """
 
 import argparse
+import json
 import os
 import time
 
@@ -123,14 +124,28 @@ def nested_mae(name, X, y, n_iter, outer_folds):
             break
         search = make_search(name, n_iter).fit(X.iloc[train], y.iloc[train])
         maes.append(np.abs(y.iloc[test].to_numpy() - search.predict(X.iloc[test])).mean())
-        settings.append(search.best_params_)
+        # Plain Python values, so the settings are written to the CSV as readable JSON
+        settings.append({key: getattr(value, "item", lambda: value)() for key, value in search.best_params_.items()})
     return float(np.mean(maes)), float(np.std(maes)), settings
+
+
+def int_in_range(low, high):
+    """argparse type: an integer between low and high (inclusive)."""
+    def parse(text):
+        value = int(text)
+        if not low <= value <= high:
+            raise argparse.ArgumentTypeError(f"must be between {low} and {high}, got {value}")
+        return value
+    parse.__name__ = "integer"  # shown in argparse's "invalid integer value" message
+    return parse
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--n-iter", type=int, default=200, help="settings tried per search (default 200)")
-    parser.add_argument("--outer-folds", type=int, default=10, help="outer folds to run, 1-10 (default 10)")
+    parser.add_argument("--n-iter", type=int_in_range(1, 10_000), default=200,
+                        help="settings tried per search (default 200)")
+    parser.add_argument("--outer-folds", type=int_in_range(1, 10), default=10,
+                        help="outer folds to run, 1-10 (default 10)")
     parser.add_argument("--models", nargs="+", default=list(SEARCH_SPACES), choices=list(SEARCH_SPACES))
     parser.add_argument("--targets", nargs="+", default=TARGETS, choices=TARGETS)
     parser.add_argument("--feature-sets", nargs="+", default=list(FEATURE_SETS), choices=list(FEATURE_SETS))
@@ -149,7 +164,7 @@ def main():
                 rows.append({"target": target, "features": feature_set, "model": name,
                              "MAE_nested": round(mae, 3), "MAE_std": round(std, 3),
                              "outer_folds": args.outer_folds, "n_iter": args.n_iter,
-                             "minutes": round(minutes, 2), "settings_fold1": settings[0]})
+                             "minutes": round(minutes, 2), "settings_fold1": json.dumps(settings[0])})
                 print(f"{target:13s} {feature_set:21s} {name:23s} MAE {mae:.3f} ± {std:.3f}  ({minutes:.1f} min)",
                       flush=True)
 

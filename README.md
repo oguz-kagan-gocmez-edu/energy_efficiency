@@ -31,6 +31,10 @@ repeated runs with the same package versions give the same results.
 
 The reports compile with `pdflatex` from inside `reports/`.
 
+The course submission `.zip` (built by `./make_submission.sh`) contains only the notebook, the data, this README,
+`requirements.txt` and the license; the reports and slides are submitted separately, and the other folders are only
+in the repository.
+
 The script in `experiments/` is an optional extra and was not run for the results in the reports. It needs two more
 packages (`pip install xgboost lightgbm`) and writes its results to `experiments/results/`; see its docstring for how
 to run it.
