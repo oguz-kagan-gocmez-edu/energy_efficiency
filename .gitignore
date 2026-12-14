@@ -59,7 +59,10 @@ env/
 *.tflite
 
 # project description of ee311
-src/projects_EE311.doc
+docs/projects_EE311.doc
+
+# Generated submission archive
+EE311_source_code.zip
 
 # Reference papers: not ours to redistribute (see articles/README.md for links)
 articles/*.pdf

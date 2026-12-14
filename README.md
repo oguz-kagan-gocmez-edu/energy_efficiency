@@ -4,14 +4,31 @@ Machine learning project for EE 311 (Intro. to AI, Machine Learning and Data Sci
 
 The goal is to predict a building's **heating load** and **cooling load** from 8 design parameters: relative compactness, surface area, wall area, roof area, overall height, orientation, glazing area and glazing area distribution.
 
-The project uses the [Energy Efficiency dataset](https://archive.ics.uci.edu/dataset/242/energy+efficiency) (768 simulated buildings) from Tsanas & Xifara (2012). It compares several regression models, tunes them, and checks the results against the reference paper. It also tests the models on unseen building shapes and measures how important each input is.
+The project uses the [Energy Efficiency dataset](https://archive.ics.uci.edu/dataset/242/energy+efficiency) (768 simulated buildings) from Tsanas & Xifara (2012). It compares six regression models, tunes the best ones, and checks the results against the reference paper. It also tests the models on building shapes that were not seen during training.
 
 ## Structure
-- `src/main.ipynb`: data exploration, model comparison and tuning
-- `src/data/`: dataset (CSV and Excel)
-- `src/report/`: project plan report (IEEE format)
-- `src/PROJECT_PLAN.md`: working plan, literature notes and results so far
-- `articles/`: list of reference papers with links (PDFs not included)
+```
+main.ipynb          the full analysis, with saved outputs
+data/               dataset (CSV used by the notebook, original Excel file)
+requirements.txt    package versions used for the results (Python 3.14)
+reports/            project plan, midterm and final reports (IEEE format, LaTeX and PDF)
+  figures/          figures used in the reports
+presentation/       slides and speaking notes
+docs/               working plan, literature notes and results (PROJECT_PLAN.md)
+articles/           list of reference papers with links (PDFs not included)
+make_submission.sh  builds the source code .zip for the course submission
+```
+
+## How to run
+1. Install the packages: `pip install -r requirements.txt`
+2. Start Jupyter in this folder: `jupyter notebook main.ipynb`
+3. Run all cells from top to bottom.
+
+The full run takes about 17 minutes on an Apple M4 Pro. For a faster run, change `N_REPEATS` from 100 to 10 in
+the first code cell; the mean absolute errors change by at most about 0.02. The random seed is fixed, so
+repeated runs with the same package versions give the same results.
+
+The reports compile with `pdflatex` from inside `reports/`.
 
 ## Data and license
 The dataset is from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/242/energy+efficiency)
