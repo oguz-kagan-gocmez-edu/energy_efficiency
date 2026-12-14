@@ -10,14 +10,15 @@
 | `data/ENB2012_data.csv` / `.xlsx` | The dataset (same data; the notebook uses the CSV) |
 | `main.ipynb` | Code: data loading, exploration, model comparison, tuning (§6), tests on unseen shapes (§7), input importance (§8) |
 | `requirements.txt` | Package versions used for the results |
-| `docs/PROJECT_PLAN.md` | This file: what needs to be done |
+| `docs/WORKING_PLAN.md` | This file: what needs to be done |
 | `reports/project_plan.tex` / `.pdf` | Project plan report (IEEE format, 2 pages) |
 | `reports/midterm_report.tex` / `.pdf` | Midterm report (IEEE format) |
 | `reports/final_report.tex` / `.pdf` | Final report (IEEE format, 7 pages) |
 | `reports/figures/` | Figures used in the reports |
-| `presentation/presentation.pptx` | Slides for the online presentation (14 slides) |
+| `presentation/presentation.pptx` | Slides for the online presentation (13 slides) |
 | `presentation/speaking_notes.md` | Speaking notes for each slide |
 | `make_submission.sh` | Builds the source code `.zip` for LMS (notebook, data, readme, requirements) |
+| `experiments/boosting_search.py` | Extra experiment (XGBoost, LightGBM, wider boosting search, nested CV); not run for the reported results and not in the `.zip` |
 
 ---
 
@@ -74,7 +75,7 @@ RF variable importance (checked with a random "probe" feature).
 - RF is far better than linear regression. Heating load is easier to predict than cooling load.
 - Relative compactness and surface area carry the same information (correlation −1).
 - Orientation (X6) and glazing distribution (X8) are not significantly correlated with the outputs.
-  (Correlation only: orientation still changes the cooling load of four two-storey shapes, see notebook §3.6.)
+  (Correlation only: orientation still changes the cooling load of four two-story shapes, see notebook §3.6.)
 - By RF importance, glazing area (X7) is the most important input.
 
 **Numbers to compare against (out-of-sample, mean ± std):**
@@ -101,7 +102,7 @@ Both are listed in `articles/README.md` and cited in `reports/project_plan.tex`.
 
 - Takeaway: the best formula method (EFS) nearly matches RF on heating while giving a readable equation.
   A **tuned SVR beats RF on cooling**, so SVR is worth tuning (§5, step 6). Our untuned RF gives roughly
-  RMSE ≈ 0.47 (heating) and ≈ 1.62 (cooling), in line with theirs.
+  RMSE ≈ 0.46 (heating) and ≈ 1.61 (cooling), in line with theirs.
 
 **M. T. Yazici, S. Basurra, and M. M. Gaber**, "Edge machine learning: Enabling smart Internet of Things applications,"
 *Big Data Cogn. Comput.*, vol. 2, no. 3, Art. no. 26, 2018, doi: 10.3390/bdcc2030026.
@@ -158,20 +159,20 @@ doi: 10.3390/s20226419. (Open access; listed in `articles/README.md`.)
 | 2. Get the data | Load the CSV, drop the empty rows, give the columns readable names. | ✅ `main.ipynb` §2 |
 | 3. Explore the data | Histograms, scatter plots, Spearman + mutual information, correlation heatmap (repeats the article's Fig. 1–2, Tables 2–4). | ✅ `main.ipynb` §3 |
 | 4. Prepare the data | No cleaning needed. Scaling is done inside pipelines. One-hot encoding X6 and X8 and dropping the duplicate X2 were not tested (future work). | ✅ Basic version, `main.ipynb` §4 |
-| 5. Shortlist models | 10-fold CV × 100 repeats on 6 models: Linear, Robust linear (Huber), k-NN, SVR, Random Forest, Gradient Boosting. | ✅ `main.ipynb` §5 |
-| 6. Fine-tune | Hyperparameter search (`RandomizedSearchCV`, 40 settings per model) for RF, Gradient Boosting and SVR. Nested-CV check (§6.3). Final run with `N_REPEATS = 100`, as in the article. | ✅ `main.ipynb` §6 |
+| 5. Shortlist models | 10-fold CV × 100 repeats on 6 models: Linear, Robust linear (Huber), k-NN, SVR, Random forest, Gradient boosting. | ✅ `main.ipynb` §5 |
+| 6. Fine-tune | Hyperparameter search (`RandomizedSearchCV`, 40 settings per model) for RF, gradient boosting and SVR. Nested-CV check (§6.3). Final run with `N_REPEATS = 100`, as in the article. | ✅ `main.ipynb` §6 |
 | 7. Present results | Final tables and figures, comparison with the article and other papers, reports, presentation. | 🟡 Report and slides prepared; final edits and the online presentation left (§8) |
 
 **Untuned models (MAE, 10-fold CV × 100, `main.ipynb` §5):**
 
 | Model | Heating | Cooling |
 |---|---|---|
-| Random Forest | **0.31** | **0.98** |
-| Gradient Boosting | 0.33 | 1.02 |
+| Random forest | **0.31** | **0.98** |
+| Gradient boosting | 0.33 | 1.02 |
 | SVR | 0.54 | 1.13 |
 | k-NN | 1.42 | 1.66 |
 | Robust linear (Huber) | 2.03 | 2.20 |
-| Linear Regression | 2.09 | 2.27 |
+| Linear regression | 2.09 | 2.27 |
 | *Article: IRLS / RF* | *2.14 / 0.51* | *2.21 / 1.42* |
 
 Our linear results are close to the article's IRLS, and our random forest already beats the article's.
@@ -180,9 +181,9 @@ Our linear results are close to the article's IRLS, and our random forest alread
 
 | Model | Heating (untuned → tuned) | Heating, nested | Cooling (untuned → tuned) | Cooling, nested |
 |---|---|---|---|---|
-| Gradient Boosting | 0.33 → **0.20** | **0.21** | 1.02 → **0.37** | **0.41** |
+| Gradient boosting | 0.33 → **0.20** | **0.21** | 1.02 → **0.37** | **0.41** |
 | SVR | 0.54 → 0.34 | 0.34 | 1.13 → 0.86 | 0.87 |
-| Random Forest | 0.31 → 0.31 | 0.31 | 0.98 → 0.93 | 0.95 |
+| Random forest | 0.31 → 0.31 | 0.31 | 0.98 → 0.93 | 0.95 |
 | *Article: RF* | *0.51* | | *1.42* | |
 
 Tuned gradient boosting is the best model for both loads. Random forest barely changes with tuning.
@@ -195,25 +196,25 @@ boosting on cooling (0.41 vs. 0.37). **Quote the nested numbers for tuned models
 |---|---|---|
 | k-NN | 1.42 → **3.46** | 1.66 → 3.93 |
 | Robust linear (Huber) | 2.03 → 3.49 | 2.20 → **3.75** |
-| Linear Regression | 2.09 → 3.51 | 2.27 → 3.93 |
-| Random Forest | 0.31 → 4.26 | 0.98 → 4.95 |
-| Gradient Boosting (tuned) | 0.20 → 5.26 | 0.37 → 4.79 |
+| Linear regression | 2.09 → 3.51 | 2.27 → 3.93 |
+| Random forest | 0.31 → 4.26 | 0.98 → 4.95 |
+| Gradient boosting (tuned) | 0.20 → 5.26 | 0.37 → 4.79 |
 | SVR (tuned) | 0.34 → 17.85 | 0.86 → 16.90 |
 
 On a shape the model has not seen, the best error grows 10–17× (from 0.20 / 0.37 to 3.46 / 3.75). The flexible models
 (trees, SVR) get 4–50× worse, the linear models and k-NN only 1.7–2.4×, so the simple models become the best. So the random-CV
 numbers (ours and the article's) only hold for new orientations and glazing options of **known** shapes.
 Some shapes are easy (0.71, 0.69) and some very hard (0.82, 0.79). On shape 0.74 the tree models fail because the
-redundant inputs (compactness, surface area) put it with the two-storey shapes (§7.2).
+redundant inputs (compactness, surface area) put it with the two-story shapes (§7.2).
 
 **Tuned for unseen shapes (MAE, search with grouped CV, nested leave-one-shape-out CV, `main.ipynb` §7.3):**
 
 | Model | Heating (§7.1 default → grouped-tuned) | Cooling (§7.1 default → grouped-tuned) | Settings chosen |
 |---|---|---|---|
 | SVR | 11.33 → **3.11** | 10.52 → 3.69 | C ≈ 5, gamma ≈ 0.02 (vs. C ≈ 2000 when tuned with random CV) |
-| k-NN | 3.46 → 3.34 | 3.93 → **3.26** | 50 / 100 neighbours |
-| Gradient Boosting | 4.06 → 3.92 | 4.47 → 4.71 | depth 2 |
-| Random Forest | 4.26 → 4.17 | 4.95 → 4.50 | |
+| k-NN | 3.46 → 3.34 | 3.93 → **3.26** | 50 / 100 neighbors |
+| Gradient boosting | 4.06 → 3.92 | 4.47 → 4.71 | depth 2 |
+| Random forest | 4.26 → 4.17 | 4.95 → 4.50 | |
 
 Tuning with grouped CV lowers the best unseen-shape error by about 10–13 % (heating 3.46 → 3.11, cooling 3.75 → 3.26).
 SVR changes the most because the grouped search picks much simpler settings. The tree models gain little.
@@ -223,7 +224,7 @@ SVR changes the most because the grouped search picks much simpler settings. The
 The course asks you to "perhaps propose your own algorithms/improvements". Possible directions, most interesting first.
 Idea 1 is done; ideas 2–5 were not tested and are left as future work:
 1. **Fair test on unseen building shapes.** Buildings that differ only in orientation mostly have very similar loads
-   (except the cooling load of four two-storey shapes, notebook §3.6),
+   (except the cooling load of four two-story shapes, notebook §3.6),
    so random CV puts near-copies in both training and test sets, which makes the errors look very low. Use
    `GroupKFold` grouped by building shape (the 12 values of X1) and see how much worse each model gets.
    ✅ **Done** (`main.ipynb` §7, leave-one-shape-out CV): the best error grows 10–17×, and the simple models (linear, k-NN) become the best.
@@ -253,10 +254,9 @@ Idea 1 is done; ideas 2–5 were not tested and are left as future work:
 - [x] Team: single-person project (decided).
 - [x] Put real dates into the schedule: 7 project weeks, Week 1 = October 19, 2026, Week 7 = November 30, 2026
       (last week of the semester). Plan in week 2, midterm in week 4, final report and presentation in weeks 6–7.
-- [ ] Chou & Bui (2014), doi: 10.1016/j.enbuild.2014.07.036: removed from `reports/project_plan.tex` because it has not
-      been read. Cite it again (e.g. in Related Work of the midterm report) only after reading the original paper; its numbers
-      (MAE 0.24 heating, 0.89 cooling) are known only second-hand from Sajjad et al. (2020), Table 7.
-- [ ] Final report: write the Acknowledgment (still a placeholder), finalize the text and recompile the PDF.
+- [x] Chou & Bui (2014), doi: 10.1016/j.enbuild.2014.07.036: not cited in any report, because the original paper was
+      not read; its numbers (MAE 0.24 heating, 0.89 cooling) are known only second-hand from Sajjad et al. (2020), Table 7.
+- [x] Final report: Acknowledgment written and PDF recompiled.
 - [ ] Open the slides once in PowerPoint, rehearse, and give the presentation live online on January 7, 2027 (10–15 min, camera on).
 - [ ] Run `./make_submission.sh` and submit the `.zip` with the final report and the slides on LMS.
 - [x] ≥ 5 references: done (13 in `reports/project_plan.tex`). To find more Related Work, good starting points: the article itself, its reference list (e.g. Breiman's random

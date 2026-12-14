@@ -14,10 +14,10 @@ requirements.txt    package versions used for the results (Python 3.14)
 reports/            project plan, midterm and final reports (IEEE format, LaTeX and PDF)
   figures/          figures used in the reports
 presentation/       slides and speaking notes
-docs/               working plan, literature notes and results (PROJECT_PLAN.md)
+docs/               working plan, literature notes and results (WORKING_PLAN.md)
 articles/           list of reference papers with links (PDFs not included)
 make_submission.sh  builds the source code .zip for the course submission
-experiments/        extra experiment: stronger boosting models with nested CV
+experiments/        extra experiment: stronger boosting models with nested CV (not part of the reported results)
 ```
 
 ## How to run
@@ -30,6 +30,10 @@ the first code cell; the mean absolute errors change by at most about 0.02. The 
 repeated runs with the same package versions give the same results.
 
 The reports compile with `pdflatex` from inside `reports/`.
+
+The script in `experiments/` is an optional extra and was not run for the results in the reports. It needs two more
+packages (`pip install xgboost lightgbm`) and writes its results to `experiments/results/`; see its docstring for how
+to run it.
 
 ## Data and license
 The dataset is from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/242/energy+efficiency)

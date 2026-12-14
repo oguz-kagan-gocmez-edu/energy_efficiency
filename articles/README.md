@@ -1,7 +1,8 @@
 # Reference papers
 
 The PDFs are not included in this repository because they are copyrighted by their publishers.
-Use the links below to get them.
+Use the links below to get them, and save each one in this folder under its citation key from the
+reports (e.g. `tsanas2012.pdf`, `castelli2015.pdf`, `zegklitz2017.pdf`, `yazici2018.pdf`, `sajjad2020.pdf`).
 
 1. A. Tsanas and A. Xifara, "Accurate quantitative estimation of energy performance of residential buildings
    using statistical machine learning tools," *Energy and Buildings*, vol. 49, pp. 560–567, 2012.
