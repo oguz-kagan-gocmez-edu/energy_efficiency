@@ -16,7 +16,7 @@
 | `reports/final_report.tex` / `.pdf` | Final report (IEEE format, 7 pages) |
 | `reports/figures/` | Figures used in the reports |
 | `presentation/presentation.pptx` | Slides for the online presentation (13 slides) |
-| `presentation/speaking_notes.md` | Speaking notes for each slide |
+| `presentation/speaking_notes.md` | Speaking notes for each slide (kept locally, not in the repository) |
 | `make_submission.sh` | Builds the source code `.zip` for LMS (notebook, data, readme, requirements) |
 | `experiments/` | Extra experiments after the final report, with results in `experiments/results/`: boosting models (`boosting_search.py`) and a Gaussian process (`gaussian_process.py`); not in the reports or the `.zip` |
 

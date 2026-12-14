@@ -70,3 +70,6 @@ articles/*.pdf
 # Other OS / tool files
 Thumbs.db
 .claude/settings.local.json
+
+# Speaking notes for the presentation (kept locally)
+presentation/speaking_notes.md

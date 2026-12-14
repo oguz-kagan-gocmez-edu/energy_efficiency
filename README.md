@@ -13,7 +13,7 @@ data/               dataset (CSV used by the notebook, original Excel file)
 requirements.txt    package versions used for the results (Python 3.14)
 reports/            project plan, midterm and final reports (IEEE format, LaTeX and PDF)
   figures/          figures used in the reports
-presentation/       slides and speaking notes
+presentation/       slides
 docs/               working plan, literature notes and results (WORKING_PLAN.md)
 articles/           list of reference papers with links (PDFs not included)
 make_submission.sh  builds the source code .zip for the course submission
