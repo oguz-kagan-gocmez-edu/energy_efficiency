@@ -47,9 +47,24 @@ folds as `main.ipynb` §6.3, so the settings are never chosen on the test fold. 
 | `gaussian_process.py`: Gaussian process, orientation and glazing distribution one-hot | **0.142** | **0.240** |
 | `gaussian_process.py`, mean over 5 different outer splits (range) | 0.139 (0.133–0.147) | 0.233 (0.224–0.240) |
 
-The Gaussian process helps most where the tree models are weakest: orientation changes the cooling load of four
-two-story shapes, but not in one direction (§3.6), and the one-hot encoding lets the model learn that. The boosting
-row is the best of 8 model and input combinations, so it is slightly optimistic. `boosting_search.py` needs two more
+The Gaussian process gains most where the tree models are weakest: the four two-story shapes whose cooling load
+depends on orientation, but not in one direction (§3.6). With numeric codes, orientations 2 and 5 are the furthest
+apart, so the model treats them as the most different; with one-hot inputs all orientations are equally far apart.
+Both inputs must be one-hot. A one-off check with plain 10-fold CV (same folds, Matern 1.5 kernel, not in the
+scripts) gave:
+
+| One-hot inputs | Heating MAE | Cooling MAE |
+|---|---|---|
+| none | 0.32 | 0.41 |
+| glazing area distribution only | 0.31 | 0.36 |
+| orientation only | 0.32 | 0.29 |
+| both | 0.14 | 0.23 |
+
+For heating, the error drops only when both are one-hot. Most of the gain is on the four orientation-sensitive shapes
+(cooling MAE 0.59 → 0.35 there, 0.31 → 0.17 on the other shapes). The learned length scales of the one-hot columns
+cannot be read one by one: orientation's are long, yet removing its one-hot encoding raises the error.
+
+The boosting row is the best of 8 model and input combinations, so it is slightly optimistic. `boosting_search.py` needs two more
 packages (`pip install xgboost lightgbm`); `gaussian_process.py` needs only `requirements.txt` (about 7 minutes for
 one outer split).
 
