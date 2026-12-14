@@ -2,15 +2,22 @@
 
 **Team:** Oğuz Kağan Göçmez (single-person project, so you do every task) · **Course:** EE 311 Intro. to AI, Machine Learning and Data Science
 
-**Files in this folder (`src/`)**
+**Files in this repository** (paths from the repository root)
 
 | File | What it is |
 |---|---|
-| `../articles/` | Papers: the reference article (Tsanas & Xifara, 2012) and four related papers that use the same dataset (see §4). Only links are in the repo (`articles/README.md`); the PDFs are kept locally |
+| `articles/` | Papers: the reference article (Tsanas & Xifara, 2012) and four related papers that use the same dataset (see §4). Only links are in the repo (`articles/README.md`); the PDFs are kept locally |
 | `data/ENB2012_data.csv` / `.xlsx` | The dataset (same data; the notebook uses the CSV) |
 | `main.ipynb` | Code: data loading, exploration, model comparison, tuning (§6), tests on unseen shapes (§7), input importance (§8) |
-| `PROJECT_PLAN.md` | This file: what needs to be done |
-| `report/project_plan.tex` / `.pdf` | Project plan report draft (IEEE format, 2 pages) |
+| `requirements.txt` | Package versions used for the results |
+| `docs/PROJECT_PLAN.md` | This file: what needs to be done |
+| `reports/project_plan.tex` / `.pdf` | Project plan report (IEEE format, 2 pages) |
+| `reports/midterm_report.tex` / `.pdf` | Midterm report (IEEE format) |
+| `reports/final_report.tex` / `.pdf` | Final report (IEEE format, 7 pages) |
+| `reports/figures/` | Figures used in the reports |
+| `presentation/presentation.pptx` | Slides for the online presentation (14 slides) |
+| `presentation/speaking_notes.md` | Speaking notes for each slide |
+| `make_submission.sh` | Builds the source code `.zip` for LMS (notebook, data, readme, requirements) |
 
 ---
 
@@ -27,7 +34,7 @@ reference article, and if possible propose an improvement. Then write three repo
 | 2 | **Midterm report** | 4 weeks | 3–5 pages | Title & team · revised abstract · what is done so far (one section per subtask, what you learnt) · remaining work + revised schedule + who does what · updated references |
 | 3 | **Final report** | Last week of semester | 5–10 pages | The sections in §7 below |
 | 4 | **Source code** | With final report | one `.zip` | The notebook, with markdown explanations (these can replace a README) |
-| 5 | **Presentation** | Last week of semester | 10–15 min | Recorded (e.g. Zoom), speaker's face visible, **you present the whole talk yourself**, slides (e.g. PowerPoint) |
+| 5 | **Presentation** | Last week of semester | 10–15 min | Originally a recording; now given **live online** instead. Camera on, **you present the whole talk yourself**, slides (e.g. PowerPoint) |
 
 All reports use the **IEEE journal template** (Word, or LaTeX on Overleaf) and **IEEE citation style**.
 
@@ -79,7 +86,7 @@ RF variable importance (checked with a random "probe" feature).
 | MRE (%) | 10.09 ± 1.01 | 2.18 ± 0.64 | 9.41 ± 0.80 | 4.62 ± 0.70 |
 
 ### Papers that use the same dataset (for "Related Work")
-Both are listed in `../articles/README.md` and cited in `report/project_plan.tex`.
+Both are listed in `articles/README.md` and cited in `reports/project_plan.tex`.
 
 **J. Žegklitz and P. Pošík**, "Symbolic regression algorithms with built-in linear regression," 2017, arXiv:1701.03641.
 - Compares symbolic regression (methods that search for a readable formula: GPTIPS, EFS, FFX) with tuned linear
@@ -106,7 +113,7 @@ Both are listed in `../articles/README.md` and cited in `report/project_plan.tex
 
 **M. Castelli, L. Trujillo, L. Vanneschi, and A. Popovič**, "Prediction of energy performance of residential buildings:
 A genetic programming approach," *Energy Build.*, vol. 102, pp. 67–74, 2015, doi: 10.1016/j.enbuild.2015.05.013.
-(Listed in `../articles/README.md`; already cited in `report/project_plan.tex`.)
+(Listed in `articles/README.md`; already cited in `reports/project_plan.tex`.)
 - Evolves a formula with genetic programming (geometric semantic GP), adding a local search and linear scaling
   ("HYBRID-LIN"). Same protocol and errors as the reference article: 10-fold CV × 100, MAE / MSE / MRE (medians of 100 runs).
 - Best test results (HYBRID-LIN): **MAE 0.51 (heating), 1.18 (cooling)**; MSE 0.47 / 3.33. Ties the article's RF on
@@ -117,7 +124,7 @@ A genetic programming approach," *Energy Build.*, vol. 102, pp. 67–74, 2015, d
 
 **M. Sajjad, S. U. Khan, N. Khan, I. U. Haq, A. Ullah, M. Y. Lee, and S. W. Baik**, "Towards efficient building designing:
 Heating and cooling load prediction via multi-output model," *Sensors*, vol. 20, no. 22, Art. no. 6419, 2020,
-doi: 10.3390/s20226419. (Open access; listed in `../articles/README.md`.)
+doi: 10.3390/s20226419. (Open access; listed in `articles/README.md`.)
 - Uses a recurrent neural network (GRU) on this tabular data, predicting the two loads separately and together
   (multi-output), after "preprocessing" (polynomial features + min–max normalization). Compares with SVR, RF, XGBoost,
   gradient boosting and an MLP, using an 80/20 hold-out split and 10-fold CV. States the load units as kWh/m².
@@ -133,7 +140,7 @@ doi: 10.3390/s20226419. (Open access; listed in `../articles/README.md`.)
 |---|---|---|---|---|
 | Tsanas & Xifara 2012 | Random forest | 10-fold CV × 100 | 0.51 | 1.42 |
 | Castelli et al. 2015 | Genetic programming (HYBRID-LIN) | 10-fold CV × 100 (median) | 0.51 | 1.18 |
-| **This project** | Tuned gradient boosting | 10-fold CV × 10, nested (§6.3) | **0.21** | **0.41** |
+| **This project** | Tuned gradient boosting | Nested 10-fold CV, one split (§6.3) | **0.21** | **0.41** |
 
 - Žegklitz & Pošík report RMSE (100 random 70/30 splits): 0.51 heating (RF), 1.28 cooling (SVR). Ours, roughly √MSE
   of tuned gradient boosting (§6.2): ≈ 0.32 and ≈ 0.57.
@@ -150,18 +157,18 @@ doi: 10.3390/s20226419. (Open access; listed in `../articles/README.md`.)
 | 1. Frame the problem | Regression with 2 outputs. Metrics: MAE, MSE, MRE. Baseline to beat: the article. | ✅ Done (this file) |
 | 2. Get the data | Load the CSV, drop the empty rows, give the columns readable names. | ✅ `main.ipynb` §2 |
 | 3. Explore the data | Histograms, scatter plots, Spearman + mutual information, correlation heatmap (repeats the article's Fig. 1–2, Tables 2–4). | ✅ `main.ipynb` §3 |
-| 4. Prepare the data | No cleaning needed. Scaling is done inside pipelines. **To try:** one-hot encode X6 and X8; drop the duplicate X2. | 🟡 Basic version done |
-| 5. Shortlist models | 10-fold CV × 10 repeats on 6 models: Linear, Robust linear (Huber), k-NN, SVR, Random Forest, Gradient Boosting. | ✅ First pass, `main.ipynb` §5 |
-| 6. Fine-tune | Hyperparameter search (`RandomizedSearchCV`, 40 settings per model) for RF, Gradient Boosting and SVR. Nested-CV check done (§6.3). **Still to do:** final run with `N_REPEATS = 100`. | 🟡 Search + check done, `main.ipynb` §6 |
-| 7. Present results | Final tables and figures, comparison with the article and other papers, reports, presentation. | ⬜ To do |
+| 4. Prepare the data | No cleaning needed. Scaling is done inside pipelines. One-hot encoding X6 and X8 and dropping the duplicate X2 were not tested (future work). | ✅ Basic version, `main.ipynb` §4 |
+| 5. Shortlist models | 10-fold CV × 100 repeats on 6 models: Linear, Robust linear (Huber), k-NN, SVR, Random Forest, Gradient Boosting. | ✅ `main.ipynb` §5 |
+| 6. Fine-tune | Hyperparameter search (`RandomizedSearchCV`, 40 settings per model) for RF, Gradient Boosting and SVR. Nested-CV check (§6.3). Final run with `N_REPEATS = 100`, as in the article. | ✅ `main.ipynb` §6 |
+| 7. Present results | Final tables and figures, comparison with the article and other papers, reports, presentation. | 🟡 Report and slides prepared; final edits and the online presentation left (§8) |
 
-**First results (MAE, 10-fold CV × 10, untuned models):**
+**Untuned models (MAE, 10-fold CV × 100, `main.ipynb` §5):**
 
 | Model | Heating | Cooling |
 |---|---|---|
 | Random Forest | **0.31** | **0.98** |
-| Gradient Boosting | 0.34 | 1.02 |
-| SVR | 0.55 | 1.13 |
+| Gradient Boosting | 0.33 | 1.02 |
+| SVR | 0.54 | 1.13 |
 | k-NN | 1.42 | 1.66 |
 | Robust linear (Huber) | 2.03 | 2.20 |
 | Linear Regression | 2.09 | 2.27 |
@@ -169,18 +176,18 @@ doi: 10.3390/s20226419. (Open access; listed in `../articles/README.md`.)
 
 Our linear results are close to the article's IRLS, and our random forest already beats the article's.
 
-**After tuning (MAE, 10-fold CV × 10, `main.ipynb` §6.2):**
+**After tuning (MAE, 10-fold CV × 100, `main.ipynb` §6.2; nested: one 10-fold split, §6.3):**
 
 | Model | Heating (untuned → tuned) | Heating, nested | Cooling (untuned → tuned) | Cooling, nested |
 |---|---|---|---|---|
-| Gradient Boosting | 0.34 → **0.20** | **0.21** | 1.02 → **0.36** | **0.41** |
-| SVR | 0.55 → 0.34 | 0.34 | 1.13 → 0.87 | 0.87 |
-| Random Forest | 0.31 → 0.32 | 0.31 | 0.98 → 0.94 | 0.95 |
+| Gradient Boosting | 0.33 → **0.20** | **0.21** | 1.02 → **0.37** | **0.41** |
+| SVR | 0.54 → 0.34 | 0.34 | 1.13 → 0.86 | 0.87 |
+| Random Forest | 0.31 → 0.31 | 0.31 | 0.98 → 0.93 | 0.95 |
 | *Article: RF* | *0.51* | | *1.42* | |
 
-Tuned gradient boosting is the best model for both loads. Random forest does not improve with tuning.
-The nested-CV check (§6.3, where the search never sees the test fold) agrees within 0.01, except for gradient
-boosting on cooling (0.41 vs. 0.36). **Quote the nested numbers for tuned models in the report**, since they are the fairer estimate.
+Tuned gradient boosting is the best model for both loads. Random forest barely changes with tuning.
+The nested-CV check (§6.3, where the search never sees the test fold) agrees within 0.02, except for gradient
+boosting on cooling (0.41 vs. 0.37). **Quote the nested numbers for tuned models in the report**, since they are the fairer estimate.
 
 **On unseen building shapes (MAE, leave-one-shape-out CV, `main.ipynb` §7):**
 
@@ -190,10 +197,10 @@ boosting on cooling (0.41 vs. 0.36). **Quote the nested numbers for tuned models
 | Robust linear (Huber) | 2.03 → 3.49 | 2.20 → **3.75** |
 | Linear Regression | 2.09 → 3.51 | 2.27 → 3.93 |
 | Random Forest | 0.31 → 4.26 | 0.98 → 4.95 |
-| Gradient Boosting (tuned) | 0.20 → 5.26 | 0.36 → 4.79 |
-| SVR (tuned) | 0.34 → 17.85 | 0.87 → 16.90 |
+| Gradient Boosting (tuned) | 0.20 → 5.26 | 0.37 → 4.79 |
+| SVR (tuned) | 0.34 → 17.85 | 0.86 → 16.90 |
 
-On a shape the model has not seen, the best error grows 10–17× (from 0.20 / 0.36 to 3.46 / 3.75). The flexible models
+On a shape the model has not seen, the best error grows 10–17× (from 0.20 / 0.37 to 3.46 / 3.75). The flexible models
 (trees, SVR) get 4–50× worse, the linear models and k-NN only 1.7–2.4×, so the simple models become the best. So the random-CV
 numbers (ours and the article's) only hold for new orientations and glazing options of **known** shapes.
 Some shapes are easy (0.71, 0.69) and some very hard (0.82, 0.79). On shape 0.74 the tree models fail because the
@@ -213,7 +220,8 @@ SVR changes the most because the grouped search picks much simpler settings. The
 **Recommended model:** tuned gradient boosting for known shapes (§6); SVR or k-NN tuned with grouped CV for new shapes.
 
 ## 6. Ideas for your own contribution
-The course asks you to "perhaps propose your own algorithms/improvements". Possible directions, most interesting first:
+The course asks you to "perhaps propose your own algorithms/improvements". Possible directions, most interesting first.
+Idea 1 is done; ideas 2–5 were not tested and are left as future work:
 1. **Fair test on unseen building shapes.** Buildings that differ only in orientation mostly have very similar loads
    (except the cooling load of four two-storey shapes, notebook §3.6),
    so random CV puts near-copies in both training and test sets, which makes the errors look very low. Use
@@ -245,10 +253,14 @@ The course asks you to "perhaps propose your own algorithms/improvements". Possi
 - [x] Team: single-person project (decided).
 - [x] Put real dates into the schedule: 7 project weeks, Week 1 = October 19, 2026, Week 7 = November 30, 2026
       (last week of the semester). Plan in week 2, midterm in week 4, final report and presentation in weeks 6–7.
-- [ ] Chou & Bui (2014), doi: 10.1016/j.enbuild.2014.07.036: removed from `report/project_plan.tex` because it has not
+- [ ] Chou & Bui (2014), doi: 10.1016/j.enbuild.2014.07.036: removed from `reports/project_plan.tex` because it has not
       been read. Cite it again (e.g. in Related Work of the midterm report) only after reading the original paper; its numbers
       (MAE 0.24 heating, 0.89 cooling) are known only second-hand from Sajjad et al. (2020), Table 7.
-- [x] ≥ 5 references: done (13 in `report/project_plan.tex`). To find more Related Work, good starting points: the article itself, its reference list (e.g. Breiman's random
+- [ ] Final report: write the Acknowledgment (still a placeholder), finalize the text and recompile the PDF.
+- [ ] Check the completed weeks in the schedule table (final report Table I and slide 3), especially the midterm report.
+- [ ] Open the slides once in PowerPoint, rehearse, and give the presentation live online on January 7, 2027 (10–15 min, camera on).
+- [ ] Run `./make_submission.sh` and submit the `.zip` with the final report and the slides on LMS.
+- [x] ≥ 5 references: done (13 in `reports/project_plan.tex`). To find more Related Work, good starting points: the article itself, its reference list (e.g. Breiman's random
       forests paper, Hastie et al. *Elements of Statistical Learning*), the UCI dataset page
       (https://archive.ics.uci.edu/dataset/242/energy+efficiency), and papers that cite the article
       (Google Scholar → "Cited by"). The papers that cite it are your "Related Work".
