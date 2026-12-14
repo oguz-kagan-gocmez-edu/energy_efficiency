@@ -25,8 +25,14 @@ import argparse
 import json
 import os
 import time
+import warnings
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")  # one thread per model; the search runs settings in parallel
+
+# joblib's worker pool (loky) replaces workers whose memory grows, which XGBoost and LightGBM often cause. The jobs of
+# a replaced worker are run by the new one, so nothing is lost; only the warning about it is hidden here.
+warnings.filterwarnings("ignore", message="A worker stopped while some jobs were given to the executor",
+                        category=UserWarning)
 
 import numpy as np
 import pandas as pd
