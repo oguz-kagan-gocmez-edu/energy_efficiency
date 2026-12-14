@@ -141,8 +141,8 @@ Cooling load (CL)           & Output & 636 & 10.90  & 48.03 \\
 
 \subsection{Distributions}
 Fig.~\ref{fig:histograms} shows the histogram of each variable. None of the variables is normally distributed. Both
-loads have two groups of values, which come from the two building heights. The 384 one-storey buildings
-(3.5~m) have a mean HL of 13.34, while the 384 two-storey buildings (7~m) have a mean HL of 31.28. The overall
+loads have two groups of values, which come from the two building heights. The 384 one-story buildings
+(3.5~m) have a mean HL of 13.34, while the 384 two-story buildings (7~m) have a mean HL of 31.28. The overall
 mean is 22.31 for HL and 24.59 for CL.
 
 \begin{figure*}[!t]
@@ -154,8 +154,8 @@ vertical axes show the number of buildings.}
 \end{figure*}
 
 Fig.~\ref{fig:scatter} shows HL against each input. The relationships are clearly nonlinear. For example, HL
-jumps between a relative compactness of 0.74 and 0.76, where the buildings change from one storey to two
-storeys, and it does not increase steadily after that. The plots for CL have a similar form. This suggests
+jumps between a relative compactness of 0.74 and 0.76, where the buildings change from one story to two
+stories, and it does not increase steadily after that. The plots for CL have a similar form. This suggests
 that linear models will not be sufficient.
 
 \begin{figure*}[!t]
@@ -208,7 +208,7 @@ Orientation               & 0.00 & 0.00 \\
 Orientation has no correlation with either load ($|\rho| \leq 0.02$, $p > 0.6$), but a closer look showed that
 it still matters in some cases. For each group of four buildings that differ only in orientation, the
 difference between the largest and the smallest load was computed. For HL, the median difference is at most 1.57
-for every shape. For CL, it is below 0.9 for eight shapes but between 3.94 and 8.93 for four two-storey
+for every shape. For CL, it is below 0.9 for eight shapes but between 3.94 and 8.93 for four two-story
 shapes (relative compactness 0.79, 0.82, 0.86 and 0.90). For shape 0.79 without windows, for example, CL is about 38--39 for
 orientation codes 2 and 5 but only about 31 for codes 3 and 4. Since this effect does not go in one direction,
 a rank correlation cannot detect it.
@@ -432,13 +432,6 @@ Table~\ref{tab:sota}, down to 0.037 for HL and 0.127 for CL. These values were n
 original papers were not examined, so their protocols and units could not be checked.
 
 \subsection{Unseen Building Shapes}
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.82\textwidth]{figures/final_rf_importance.pdf}
-\caption{Built-in importance of each input in a random forest trained on all buildings. The values for each
-load sum to one.}
-\label{fig:importance}
-\end{figure*}
 
 Table~\ref{tab:unseen} compares the MAE on random splits with the MAE on unseen shapes. Every model was
 worse on unseen shapes. The lowest MAE was 3.46 for HL and 3.75 for CL, which is about 17 and 10 times the
@@ -499,7 +492,7 @@ neighbors have 25.56 (shape 0.82) and 35.66 (shape 0.76).
 \toprule
 & & \multicolumn{3}{c}{Heating load} & \multicolumn{3}{c}{Cooling load} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
-Shape & Storeys & LR & RF & GB & LR & RF & GB \\
+Shape & Stories & LR & RF & GB & LR & RF & GB \\
 \midrule
 0.98 & 2 & 1.44 & 3.70  & 3.99  & 1.79  & 4.34  & 4.46 \\
 0.90 & 2 & 2.36 & 4.15  & 3.91  & 2.64  & 4.15  & 3.97 \\
@@ -522,13 +515,20 @@ GB: gradient boosting tuned on random splits.
 \end{table}
 
 Shape 0.74 shows a weakness of the tree-based models. Linear regression predicts its HL well (MAE 1.85),
-but the RF and gradient boosting do not (10.57 and 14.40). This is the most compact one-storey shape, so its
-compactness and surface area lie at the border between the one-storey and the two-storey shapes. To examine this, the 300 trees of the RF for HL were
+but the RF and gradient boosting do not (10.57 and 14.40). This is the most compact one-story shape, so its
+compactness and surface area lie at the border between the one-story and the two-story shapes. To examine this, the 300 trees of the RF for HL were
 grouped by the input used in their first split. The 151 trees that split first on surface area or compactness placed the
-shape with the two-storey buildings and predicted a mean HL of about 33. The 149 trees that split first on roof area or height
+shape with the two-story buildings and predicted a mean HL of about 33. The 149 trees that split first on roof area or height
 predicted about 12, which is close to the true mean of 11.89. The redundant shape inputs are therefore harmful here.
 
 \subsection{Input Importance}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/final_rf_importance.pdf}
+\caption{Built-in importance of each input in a random forest trained on all buildings. The values for each
+load sum to one.}
+\label{fig:importance}
+\end{figure*}
 Fig.~\ref{fig:importance} shows the built-in importance of an untuned RF trained on all buildings, which
 measures how much each input reduces the squared error over all splits. The inputs that describe the shape
 (relative compactness, surface area, roof area and overall height) received most of the importance for both

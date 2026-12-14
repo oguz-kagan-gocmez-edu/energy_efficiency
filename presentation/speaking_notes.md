@@ -56,7 +56,7 @@ The important point is how the buildings were generated. There are only 12 build
 with 4 orientations and 16 window options. So every shape appears 64 times. This will be very important later.
 
 The chart shows the heating load against the relative compactness, which identifies the shape. Each column of
-points is one shape. You can see two groups: the one-storey buildings have low loads and the two-storey buildings
+points is one shape. You can see two groups: the one-story buildings have low loads and the two-story buildings
 have high loads. You can also see that the relationship is not a straight line.
 
 The data had no missing values and no duplicates. I only standardized the inputs for the models that are sensitive
@@ -65,7 +65,7 @@ to scale, and I did this inside the training folds, so that no information leaks
 **IF ASKED**
 - 16 window options: 3 glazing areas × 5 distributions, plus the buildings with no windows.
 - All buildings have the same volume, 771.75 m³.
-- Mean heating load: 13.34 for one-storey and 31.28 for two-storey buildings.
+- Mean heating load: 13.34 for one-story and 31.28 for two-story buildings.
 
 ## Slide 4: Height and roof area relate most strongly to the loads
 
@@ -79,7 +79,7 @@ exactly the same strength with opposite signs. This is because all buildings hav
 inputs carry the same information.
 
 The orientation looks useless here, with a correlation of zero. But I looked closer. I compared buildings that
-differ only in their orientation. For four of the two-storey shapes, the cooling load changes by about 4 to 9 units
+differ only in their orientation. For four of the two-story shapes, the cooling load changes by about 4 to 9 units
 when only the orientation changes. The effect does not go in one direction, so the correlation cannot see it.
 
 **IF ASKED**
@@ -105,7 +105,7 @@ I used the same three error measures as the paper. Here I will show the mean abs
 size of the error. Lower is better.
 
 **IF ASKED**
-- Untuned settings: k = 5 neighbours, SVR with C = 100, random forest with 300 trees, gradient boosting with 100
+- Untuned settings: k = 5 neighbors, SVR with C = 100, random forest with 300 trees, gradient boosting with 100
   trees of depth 3. Everything else is the scikit-learn default.
 - A separate model is trained for each load.
 
@@ -201,17 +201,17 @@ To understand why the tree models fail, I looked at each shape separately. One i
 compactness of 0.74. The linear model predicts it well, with an error of 1.85, but the random forest has an error of
 more than 10.
 
-This is the most compact one-storey building. So its compactness and surface area are right at the border between
-the one-storey and the two-storey buildings.
+This is the most compact one-story building. So its compactness and surface area are right at the border between
+the one-story and the two-story buildings.
 
 I grouped the 300 trees of the random forest by the first question that each tree asks. About half of them first ask
-about the compactness or the surface area. These trees put the building together with the two-storey buildings and
+about the compactness or the surface area. These trees put the building together with the two-story buildings and
 predict about 33. The other half first ask about the roof area or the height. They predict about 12, and the true
 value is 11.9. So the forest averages one right answer and one wrong answer.
 
 **IF ASKED**
 - Exact split: 151 trees on compactness or surface area, 149 on roof area or height.
-- Shapes 0.82 and 0.79 are hard for every model: their loads do not follow their neighbours (0.79 has the highest
+- Shapes 0.82 and 0.79 are hard for every model: their loads do not follow their neighbors (0.79 has the highest
   mean heating load, 38.6).
 
 ## Slide 11: Tuning for new shapes helps a little
@@ -231,7 +231,7 @@ splits. I think the reason is that 12 shapes do not give enough variety.
 
 **IF ASKED**
 - The search was nested: for each left-out shape, it used only the other 11 shapes, in 4 groups.
-- k-NN chose 50 neighbours for heating and 100 for cooling. The tree models gained little.
+- k-NN chose 50 neighbors for heating and 100 for cooling. The tree models gained little.
 
 ## Slide 12: What I learned, and what comes next
 
@@ -268,7 +268,7 @@ answer your questions.
   check, but some papers report lower errors with different protocols, so I do not claim the best result. My main
   contribution is the test on unseen shapes.
 - *Why do the models fail on new shapes?* There are only 12 shapes, so the models learn to recognize them instead
-  of learning how shape changes the load. Some shapes also do not follow the trend of their neighbours.
+  of learning how shape changes the load. Some shapes also do not follow the trend of their neighbors.
 - *Why is your random forest better than the paper's?* I do not know exactly. The settings and the software are
   different; the linear models match the paper, so the protocol itself looks right.
 - *Why does your feature importance disagree with the paper?* The paper uses a different importance measure. I
