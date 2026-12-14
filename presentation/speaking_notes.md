@@ -276,5 +276,11 @@ answer your questions.
   permutation test with a random probe is in my future work.
 - *Why gradient boosting and not a neural network?* For a small tabular dataset of 768 rows, tree ensembles are a
   strong and simple choice. A neural network could be tried, but the limit for new shapes is the data, not the model.
+- *Did you try a better model after the report?* Yes, a Gaussian process with orientation and glazing area
+  distribution one-hot encoded. With the same nested CV it reached about 0.14 for heating and 0.24 for cooling. It is
+  not in the report, so I did not include it in the slides, and I did not test it on unseen shapes.
+- *What is a Gaussian process?* It predicts a building's load as a weighted average of all training buildings, where
+  the weights come from a kernel that measures how similar two buildings are. It learns how much each input matters,
+  works well on small, smooth data like this simulated dataset, and also gives an uncertainty for each prediction.
 - *Which model would you use in practice?* It depends on the use: gradient boosting for new variants of known
   shapes, SVR or k-NN with grouped tuning for new shapes, and more simulated shapes if possible.
