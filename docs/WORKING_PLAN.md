@@ -35,7 +35,7 @@ reference article, and if possible propose an improvement. Then write three repo
 | 2 | **Midterm report** | 4 weeks | 3–5 pages | Title & team · revised abstract · what is done so far (one section per subtask, what you learnt) · remaining work + revised schedule + who does what · updated references |
 | 3 | **Final report** | Last week of semester | 5–10 pages | The sections in §7 below |
 | 4 | **Source code** | With final report | one `.zip` | The notebook, with markdown explanations (these can replace a README) |
-| 5 | **Presentation** | Last week of semester | 10–15 min | Originally a recording; now given **live online** instead. Camera on, **you present the whole talk yourself**, slides (e.g. PowerPoint) |
+| 5 | **Presentation** | January 7, 2027 | 10–15 min | Originally a recording; now given **live online** instead. Camera on, **you present the whole talk yourself**, slides (e.g. PowerPoint) |
 
 All reports use the **IEEE journal template** (Word, or LaTeX on Overleaf) and **IEEE citation style**.
 
@@ -253,7 +253,8 @@ Idea 1 is done; ideas 2–5 were not tested and are left as future work:
 - [x] Register the topic in the course's topic list (your name in the "Student Names" column), if not done yet.
 - [x] Team: single-person project (decided).
 - [x] Put real dates into the schedule: 7 project weeks, Week 1 = October 19, 2026, Week 7 = November 30, 2026
-      (last week of the semester). Plan in week 2, midterm in week 4, final report and presentation in weeks 6–7.
+      (last week of the semester). Plan in week 2, midterm in week 4, final report in weeks 6–7.
+      The presentation is given live online on January 7, 2027, after the project weeks.
 - [x] Chou & Bui (2014), doi: 10.1016/j.enbuild.2014.07.036: not cited in any report, because the original paper was
       not read; its numbers (MAE 0.24 heating, 0.89 cooling) are known only second-hand from Sajjad et al. (2020), Table 7.
 - [x] Final report: Acknowledgment written and PDF recompiled.
