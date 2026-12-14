@@ -13,6 +13,9 @@ surface area and uses grouped CV on unseen shapes).
 
 Needs two extra packages: pip install xgboost lightgbm (on macOS also: brew install libomp).
 
+The results are written to experiments/results/boosting_search.csv after every model, so an interrupted run keeps
+the combinations that already finished (a new run replaces the file).
+
 Run from any folder, for example from the repository root:
     python3 experiments/boosting_search.py                 # full run
     python3 experiments/boosting_search.py --n-iter 5 --outer-folds 1 --models xgboost   # quick check
@@ -129,6 +132,14 @@ def nested_mae(name, X, y, n_iter, outer_folds):
     return float(np.mean(maes)), float(np.std(maes)), settings
 
 
+def save_rows(rows, path):
+    """Write all rows so far to the CSV. Written to a temporary file first, so stopping the script while it saves
+    cannot leave a half-written CSV behind."""
+    tmp_path = path + ".tmp"
+    pd.DataFrame(rows).to_csv(tmp_path, index=False)
+    os.replace(tmp_path, path)
+
+
 def int_in_range(low, high):
     """argparse type: an integer between low and high (inclusive)."""
     def parse(text):
@@ -153,6 +164,8 @@ def main():
     args = parser.parse_args()
 
     df = load_data()
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    print(f"Results are saved to {args.out} after every model.", flush=True)
     rows = []
     for target in args.targets:
         for feature_set in args.feature_sets:
@@ -165,12 +178,11 @@ def main():
                              "MAE_nested": round(mae, 3), "MAE_std": round(std, 3),
                              "outer_folds": args.outer_folds, "n_iter": args.n_iter,
                              "minutes": round(minutes, 2), "settings_fold1": json.dumps(settings[0])})
+                save_rows(rows, args.out)
                 print(f"{target:13s} {feature_set:21s} {name:23s} MAE {mae:.3f} ± {std:.3f}  ({minutes:.1f} min)",
                       flush=True)
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    pd.DataFrame(rows).to_csv(args.out, index=False)
-    print(f"\nSaved {args.out}")
+    print(f"\nSaved {len(rows)} results to {args.out}")
     print("For comparison (main.ipynb, nested): gradient boosting 0.21 heating, 0.41 cooling.")
 
 
