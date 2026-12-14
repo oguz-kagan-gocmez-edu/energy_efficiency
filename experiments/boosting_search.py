@@ -7,8 +7,8 @@ The error is measured with nested CV, as in main.ipynb section 6.3: the data is 
 for each fold the whole randomized search (5-fold inner CV) runs on the other 9 folds only, so the test fold is
 never seen while choosing the settings.
 
-This script was not run for the reported results. It only uses random splits, so it is not the "redundant inputs"
-test from the future work in main.ipynb section 9 and the final report (which drops both relative compactness and
+The results of the full run are in experiments/results/boosting_search.csv; they are not part of the final report.
+The script only uses random splits, so it is not the "redundant inputs" test from the future work in main.ipynb section 9 and the final report (which drops both relative compactness and
 surface area and uses grouped CV on unseen shapes).
 
 Needs two extra packages: pip install xgboost lightgbm (on macOS also: brew install libomp).

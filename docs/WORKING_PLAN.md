@@ -18,7 +18,7 @@
 | `presentation/presentation.pptx` | Slides for the online presentation (13 slides) |
 | `presentation/speaking_notes.md` | Speaking notes for each slide |
 | `make_submission.sh` | Builds the source code `.zip` for LMS (notebook, data, readme, requirements) |
-| `experiments/boosting_search.py` | Extra experiment (XGBoost, LightGBM, wider boosting search, nested CV); not run for the reported results and not in the `.zip` |
+| `experiments/` | Extra experiments after the final report, with results in `experiments/results/`: boosting models (`boosting_search.py`) and a Gaussian process (`gaussian_process.py`); not in the reports or the `.zip` |
 
 ---
 

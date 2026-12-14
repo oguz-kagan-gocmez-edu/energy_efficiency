@@ -17,7 +17,7 @@ presentation/       slides and speaking notes
 docs/               working plan, literature notes and results (WORKING_PLAN.md)
 articles/           list of reference papers with links (PDFs not included)
 make_submission.sh  builds the source code .zip for the course submission
-experiments/        extra experiment: stronger boosting models with nested CV (not part of the reported results)
+experiments/        extra experiments after the final report (boosting models, Gaussian process) and their results
 ```
 
 ## How to run
@@ -35,9 +35,23 @@ The course submission `.zip` (built by `./make_submission.sh`) contains only the
 `requirements.txt` and the license; the reports and slides are submitted separately, and the other folders are only
 in the repository.
 
-The script in `experiments/` is an optional extra and was not run for the results in the reports. It needs two more
-packages (`pip install xgboost lightgbm`) and writes its results to `experiments/results/`; see its docstring for how
-to run it.
+## Extra experiments (not in the reports)
+Two scripts in `experiments/` try to lower the error on random splits further. Both use nested CV with the same outer
+folds as `main.ipynb` §6.3, so the settings are never chosen on the test fold. Their results are in
+`experiments/results/`; each script's docstring says how to run it.
+
+| Model (nested MAE) | Heating load | Cooling load |
+|---|---|---|
+| `main.ipynb`: tuned gradient boosting (in the final report) | 0.21 | 0.41 |
+| `boosting_search.py`: best of XGBoost, LightGBM, HistGradientBoosting | 0.176 | 0.277 |
+| `gaussian_process.py`: Gaussian process, orientation and glazing distribution one-hot | **0.142** | **0.240** |
+| `gaussian_process.py`, mean over 5 different outer splits (range) | 0.139 (0.133–0.147) | 0.233 (0.224–0.240) |
+
+The Gaussian process helps most where the tree models are weakest: orientation changes the cooling load of four
+two-story shapes, but not in one direction (§3.6), and the one-hot encoding lets the model learn that. The boosting
+row is the best of 8 model and input combinations, so it is slightly optimistic. `boosting_search.py` needs two more
+packages (`pip install xgboost lightgbm`); `gaussian_process.py` needs only `requirements.txt` (about 7 minutes for
+one outer split).
 
 ## Data and license
 The dataset is from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/242/energy+efficiency)

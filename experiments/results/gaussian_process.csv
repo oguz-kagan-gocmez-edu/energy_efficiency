@@ -1,0 +1,11 @@
+target,seed,MAE_nested,MAE_std,RMSE,MRE,minutes,chosen
+heating_load,42,0.142,0.01,0.244,0.75,3.63,"{""Matern(nu=2.5), without surface area"": 2, ""Matern(nu=1.5), without surface area"": 3, ""Matern(nu=2.5), with surface area"": 2, ""Matern(nu=1.5), with surface area"": 3}"
+cooling_load,42,0.24,0.042,0.359,1.04,3.63,"{""RBF, without surface area"": 2, ""RBF, with surface area"": 2, ""Matern(nu=1.5), without surface area"": 3, ""Matern(nu=1.5), with surface area"": 3}"
+heating_load,0,0.137,0.018,0.238,0.73,3.35,"{""Matern(nu=1.5), with surface area"": 3, ""Matern(nu=1.5), without surface area"": 4, ""Matern(nu=2.5), with surface area"": 2, ""Matern(nu=2.5), without surface area"": 1}"
+cooling_load,0,0.237,0.023,0.333,1.06,3.66,"{""RBF, with surface area"": 5, ""Matern(nu=1.5), with surface area"": 1, ""Matern(nu=1.5), without surface area"": 2, ""RBF, without surface area"": 2}"
+heating_load,1,0.133,0.015,0.223,0.7,3.43,"{""Matern(nu=2.5), with surface area"": 4, ""Matern(nu=1.5), without surface area"": 2, ""Matern(nu=1.5), with surface area"": 2, ""Matern(nu=2.5), without surface area"": 2}"
+cooling_load,1,0.224,0.025,0.325,0.97,3.97,"{""Matern(nu=1.5), with surface area"": 2, ""RBF, with surface area"": 4, ""Matern(nu=1.5), without surface area"": 4}"
+heating_load,2,0.137,0.011,0.23,0.74,3.54,"{""Matern(nu=1.5), without surface area"": 2, ""Matern(nu=1.5), with surface area"": 3, ""Matern(nu=2.5), without surface area"": 2, ""Matern(nu=2.5), with surface area"": 3}"
+cooling_load,2,0.233,0.034,0.332,1.02,3.58,"{""Matern(nu=1.5), with surface area"": 5, ""RBF, without surface area"": 3, ""RBF, with surface area"": 2}"
+heating_load,3,0.147,0.017,0.254,0.79,3.42,"{""Matern(nu=2.5), with surface area"": 3, ""Matern(nu=1.5), without surface area"": 3, ""Matern(nu=1.5), with surface area"": 2, ""Matern(nu=2.5), without surface area"": 2}"
+cooling_load,3,0.233,0.035,0.324,1.03,3.77,"{""RBF, with surface area"": 3, ""Matern(nu=1.5), without surface area"": 4, ""Matern(nu=1.5), with surface area"": 3}"
