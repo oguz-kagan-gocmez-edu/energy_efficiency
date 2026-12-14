@@ -1,0 +1,676 @@
+% =====================================================================
+% EE 311 Final Report (IEEE journal format)
+% Compile with pdflatex, or upload this file and the figures/ folder to Overleaf.
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+
+\newcommand{\authorname}{Oğuz Kağan Göçmez}
+
+\begin{document}
+
+\title{Machine Learning Prediction of Heating and Cooling Loads of Residential Buildings\\[0.3em]
+{\LARGE Final Report}}
+
+\author{\authorname%
+\thanks{The author is with Özyeğin University, İstanbul, Türkiye.
+This report is part of the EE~311 Introduction to Artificial Intelligence,
+Machine Learning and Data Science course project, Fall 2026.}}
+
+\maketitle
+
+% ---------------------------------------------------------------------
+\begin{abstract}
+This project predicts the heating load (HL) and the cooling load (CL) of residential buildings from eight
+design parameters, using the UCI Energy Efficiency dataset of 768 buildings simulated in Ecotect. Six
+regression models were compared using 10-fold cross-validation (CV) repeated 100 times, which is the
+protocol of the reference study of Tsanas and Xifara, and the three most accurate models were tuned. Tuned
+gradient boosting gave the lowest errors. Its mean absolute error (MAE) was 0.21 for HL and 0.41 for CL in
+a nested CV, compared with 0.51 and 1.42 for the random forest of the reference study. The models were also
+tested on building shapes that were not seen during training, using leave-one-shape-out CV. In this
+setting, the lowest MAE increased to 3.46 for HL and 3.75 for CL, and the models that were weakest on
+random splits became the best. Tuning with the same grouped CV reduced these errors to 3.11 and 3.26. The
+results show that random-split CV mainly measures how well a model predicts new variants of known
+shapes, and that the recommended model depends on the intended use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Building energy performance, cooling load, cross-validation, gradient boosting, heating load, machine
+learning, regression.
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------
+\section{Introduction and Overview}
+\IEEEPARstart{H}{eating}, ventilation and air conditioning (HVAC) systems account for most of the energy
+used in buildings, so estimating the heating load (HL) and the cooling load (CL) in the early design phase
+supports the design of energy-efficient buildings~\cite{tsanas2012}. These loads are usually computed with
+simulation software, which is reliable but time-consuming. Machine learning (ML) models trained on
+simulated buildings can provide estimates in a fraction of a second.
+
+The goal of this project is to predict HL and CL from eight design parameters of a building. This is a
+supervised regression problem with two continuous outputs. The project uses the dataset introduced by
+Tsanas and Xifara~\cite{tsanas2012,uci2012} and has three objectives:
+\begin{enumerate}
+\item to reproduce the evaluation protocol of the reference study and compare six regression models;
+\item to tune the best models and compare them with published results;
+\item to measure how well the models work on building shapes that are not in the training data.
+\end{enumerate}
+The third objective is an addition to the reference study. The dataset contains only 12 building shapes, and
+each shape appears 64 times. A random split therefore places buildings of the same shape in both the training
+and the test data, which may make the errors look lower than they would be for a new design.
+
+The project followed the Machine Learning Project Checklist of the course textbook~\cite{geron2022}.
+Table~\ref{tab:schedule} lists the subtasks with the planned and the actual completion weeks. As this is a
+single-person project, the author was responsible for all subtasks. The models were compared, tuned and tested on
+unseen shapes earlier than planned, while the midterm report and the final evaluation were completed later. Four
+smaller analyses from the plan were not carried out and are listed as future work in
+Section~\ref{sec:conclusion}.
+
+\begin{table}[!t]
+\caption{Subtasks and Completion Schedule (Project Weeks)}
+\label{tab:schedule}
+\centering
+\begin{tabularx}{\columnwidth}{@{}Xcc@{}}
+\toprule
+Subtask & Planned & Completed \\
+\midrule
+Literature search                     & 1--2 & 1--2 \\
+Frame the problem and get the data    & 1    & 1    \\
+Explore the data                      & 2    & 2    \\
+\textbf{Project plan report}          & 2    & 2    \\
+Prepare the data                      & 3    & 2    \\
+Shortlist promising models            & 3    & 2    \\
+Test on unseen building shapes        & 4    & 2    \\
+\textbf{Midterm report}               & 4    & 6    \\
+Fine-tune the models                  & 5    & 2    \\
+Input importance                      & 5--6 & 2 (partly) \\
+Final evaluation (100 repetitions)    & 5    & 7    \\
+\textbf{Final report}                 & 6--7 & 7    \\
+\textbf{Online presentation}          & 7    & 12   \\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}
+\raggedright\footnotesize The author was responsible for all subtasks. Week~1 began on October~19, 2026, and
+Week~7 began on November~30, 2026. The online presentation is scheduled for January~7, 2027 (Week~12).
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+Before this dataset was published, ML had already been applied to building energy problems, for example with
+decision trees~\cite{yu2010}, support vector machines~\cite{dong2005} and polynomial
+regression~\cite{catalina2008}. Tsanas and Xifara~\cite{tsanas2012} simulated the 768 buildings used here and
+compared a linear model fitted with iteratively reweighted least squares (IRLS) with a random forest (RF).
+With 10-fold CV repeated 100 times, the RF reached an MAE of 0.51 for HL and 1.42 for CL, while the linear
+model reached 2.14 and 2.21. The authors noted that such models can be trusted only for buildings that
+resemble the training data. This remark motivated the test on unseen shapes in this project.
+
+Several later studies used the same dataset. Castelli \emph{et al.}~\cite{castelli2015} applied genetic
+programming with geometric semantic operators. With 10-fold CV and 100 repetitions, their best method
+reached a median test MAE of 0.51 for HL and 1.18 for CL. \v{Z}egklitz and
+Po\v{s}\'{\i}k~\cite{zegklitz2017} used the dataset as a benchmark for symbolic regression and compared the
+methods with a tuned RF and support vector regression (SVR) on 100 random 70/30 splits. The RF had the lowest
+median root mean squared error (RMSE) for HL (0.51), and SVR had the lowest for CL (1.28). Yazici
+\emph{et al.}~\cite{yazici2018} used the dataset as one of several to test ML models on a low-power Internet
+of Things device. Across all of their datasets, the RF was the most accurate model overall, but they did
+not report separate conclusions for this dataset.
+
+Sajjad \emph{et al.}~\cite{sajjad2020} proposed a recurrent neural network that predicts both loads together,
+and they also listed the errors reported by earlier studies. Some of their own baseline results are
+inconsistent. For example, one SVR row gives an RMSE that is smaller than the MAE, which is mathematically
+impossible. The errors of their proposed model also appear to be computed on normalized loads. Their
+results were therefore not used for a direct comparison.
+
+None of the five studies on this dataset reports a test on building shapes that were left out of the
+training data. This project adds such a test.
+
+% ---------------------------------------------------------------------
+\section{Dataset Description and Pre-Processing}
+\label{sec:data}
+\subsection{Dataset}
+The dataset~\cite{uci2012} contains 768 simulated residential buildings. All buildings have the same volume
+(771.75~m$^3$) and the same materials~\cite{tsanas2012}. They were generated from 12 shapes, each combined with
+4 orientations and 16 glazing options (12 $\times$ 4 $\times$ 16 = 768). Table~\ref{tab:variables} lists the
+eight inputs and the two outputs. Every input takes only a few distinct values, because the buildings come
+from a designed simulation and not from measurements. Orientation and glazing area distribution are
+categories that are stored as integer codes.
+
+\begin{table}[!t]
+\caption{Variables of the Dataset}
+\label{tab:variables}
+\centering
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+Variable & Role & Distinct values & Min & Max \\
+\midrule
+Relative compactness        & Input  & 12  & 0.62   & 0.98 \\
+Surface area                & Input  & 12  & 514.50 & 808.50 \\
+Wall area                   & Input  & 7   & 245.00 & 416.50 \\
+Roof area                   & Input  & 4   & 110.25 & 220.50 \\
+Overall height              & Input  & 2   & 3.50   & 7.00 \\
+Orientation                 & Input  & 4   & 2      & 5 \\
+Glazing area                & Input  & 4   & 0.00   & 0.40 \\
+Glazing area distribution   & Input  & 6   & 0      & 5 \\
+\midrule
+Heating load (HL)           & Output & 586 & 6.01   & 43.10 \\
+Cooling load (CL)           & Output & 636 & 10.90  & 48.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distributions}
+Fig.~\ref{fig:histograms} shows the histogram of each variable. None of the variables is normally distributed. Both
+loads have two groups of values, which come from the two building heights. The 384 one-storey buildings
+(3.5~m) have a mean HL of 13.34, while the 384 two-storey buildings (7~m) have a mean HL of 31.28. The overall
+mean is 22.31 for HL and 24.59 for CL.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/final_histograms.pdf}
+\caption{Histograms of the eight inputs (gray), the heating load (orange) and the cooling load (blue). The
+vertical axes show the number of buildings.}
+\label{fig:histograms}
+\end{figure*}
+
+Fig.~\ref{fig:scatter} shows HL against each input. The relationships are clearly nonlinear. For example, HL
+jumps between a relative compactness of 0.74 and 0.76, where the buildings change from one storey to two
+storeys, and it does not increase steadily after that. The plots for CL have a similar form. This suggests
+that linear models will not be sufficient.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/final_scatter.pdf}
+\caption{Heating load against each of the eight inputs. Each point is one building.}
+\label{fig:scatter}
+\end{figure*}
+
+\subsection{Association Between Variables}
+The association of each input with each load was measured with the Spearman rank correlation and the mutual
+information, as in~\cite{tsanas2012}. The Spearman correlation was preferred to the Pearson correlation
+because the variables are not normally distributed. Fig.~\ref{fig:heatmap} shows the Spearman correlation
+between all variables, and Table~\ref{tab:association} shows the mutual information.
+
+Overall height ($\rho = 0.86$ for both loads) and roof area ($\rho = -0.80$) have the strongest rank correlation
+with the loads. Relative compactness and surface area have the highest mutual information. These two inputs
+are perfectly rank-correlated with each other ($\rho = -1$), because all buildings have the same volume, so they
+carry the same information. HL and CL are also strongly correlated ($\rho = 0.97$). The correlation of glazing
+area distribution with the loads is weak and not significant at the 5\% level ($p = 0.058$ for HL and
+$p = 0.198$ for CL).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/final_correlation_heatmap.pdf}
+\caption{Spearman rank correlation between all inputs and outputs.}
+\label{fig:heatmap}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Mutual Information Between Each Input and the Loads}
+\label{tab:association}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Input & Heating load & Cooling load \\
+\midrule
+Relative compactness      & 1.72 & 1.42 \\
+Surface area              & 1.72 & 1.42 \\
+Wall area                 & 1.11 & 0.87 \\
+Roof area                 & 0.93 & 0.88 \\
+Glazing area              & 0.70 & 0.73 \\
+Overall height            & 0.66 & 0.68 \\
+Glazing area distribution & 0.22 & 0.15 \\
+Orientation               & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Orientation has no correlation with either load ($|\rho| \leq 0.02$, $p > 0.6$), but a closer look showed that
+it still matters in some cases. For each group of four buildings that differ only in orientation, the
+difference between the largest and the smallest load was computed. For HL, the median difference is at most 1.57
+for every shape. For CL, it is below 0.9 for eight shapes but between 3.94 and 8.93 for four two-storey
+shapes (relative compactness 0.79, 0.82, 0.86 and 0.90). For shape 0.79 without windows, for example, CL is about 38--39 for
+orientation codes 2 and 5 but only about 31 for codes 3 and 4. Since this effect does not go in one direction,
+a rank correlation cannot detect it.
+
+\subsection{Pre-Processing}
+The data were loaded from a CSV export of the original Excel file and checked against it. There are no
+missing values and no duplicate rows, so no cleaning was required. For the robust linear regression,
+$k$-nearest neighbors ($k$-NN) and SVR, each input was standardized to zero mean and unit variance. The
+scaler was placed inside a pipeline, so it was fitted on the training folds only and no information from the
+test fold was used. The tree-based models and ordinary linear regression do not need scaling. All eight
+inputs were used for all models, and no feature selection was applied, as in~\cite{tsanas2012}.
+
+% ---------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+\subsection{Regression Models}
+Six models implemented in scikit-learn~\cite{pedregosa2011} were compared. A separate model was trained for
+each load.
+\begin{itemize}
+\item \emph{Linear regression} fits a weighted sum of the inputs by least squares. It is the simplest
+baseline.
+\item \emph{Robust linear regression} uses the Huber loss, which gives less weight to large errors. It is
+the closest match to the IRLS model of~\cite{tsanas2012}.
+\item \emph{$k$-NN} predicts the average load of the $k$ most similar training buildings ($k=5$).
+\item \emph{SVR} with a radial basis function kernel fits a smooth nonlinear function and ignores errors
+smaller than a margin $\varepsilon$ ($C=100$).
+\item \emph{RF}~\cite{breiman2001} averages many decision trees, each trained on a random resample of the data
+(300 trees).
+\item \emph{Gradient boosting}~\cite{friedman2001} adds small decision trees one after another, and each new
+tree corrects the errors of the previous ones (100 trees of depth 3).
+\end{itemize}
+The values in parentheses are the settings used before tuning. All other settings were the scikit-learn defaults.
+
+\subsection{Performance Measures}
+The three error measures of~\cite{tsanas2012} were used. For $n$ test buildings with true loads $y_i$ and
+predicted loads $\hat{y}_i$, they are the MAE, the mean squared error (MSE) and the mean relative error (MRE):
+\begin{align}
+\text{MAE} &= \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|, \\
+\text{MSE} &= \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2, \\
+\text{MRE} &= \frac{100\%}{n}\sum_{i=1}^{n} \frac{|y_i - \hat{y}_i|}{y_i}.
+\end{align}
+The MAE is in the same unit as the load and is the main measure in this report. The MSE gives more weight to large
+errors, and the MRE expresses the error relative to the true load.
+
+\subsection{Evaluation on Random Splits}
+The models were evaluated with 10-fold CV repeated 100 times, as in~\cite{tsanas2012}. In each repetition,
+the buildings are shuffled and divided into 10 folds, and each fold is used once for testing while the model
+is trained on the other nine. The mean and the standard deviation of each error over the 1000 test folds are
+reported.
+
+\subsection{Hyperparameter Tuning}
+\label{sec:tuning}
+The three models with the lowest errors (RF, gradient boosting and SVR) were tuned separately for each load.
+A randomized search tried 40 combinations of settings for each model and kept the one with the lowest MAE in 5-fold
+CV. Table~\ref{tab:settings} shows the search ranges and the selected settings. The tuned models were then
+evaluated with the same repeated 10-fold CV as the untuned ones.
+
+\begin{table*}[!t]
+\caption{Search Ranges and Settings Selected by the Randomized Search}
+\label{tab:settings}
+\centering
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Model & Hyperparameter & Search range & Heating load & Cooling load \\
+\midrule
+Gradient boosting & Number of trees        & 200, 500, 1000, 2000 & 1000 & 1000 \\
+                  & Learning rate          & 0.01--0.3 (log scale) & 0.138 & 0.138 \\
+                  & Maximum depth          & 2, 3, 4, 5, 6        & 4 & 6 \\
+                  & Minimum leaf size      & 1, 3, 5, 10          & 1 & 3 \\
+                  & Subsample              & 0.6, 0.8, 1.0        & 1.0 & 0.8 \\
+\midrule
+SVR               & $C$                    & 1--$10^5$ (log scale)    & 2050 & 2050 \\
+                  & $\gamma$               & 0.001--3 (log scale)     & 0.064 & 0.064 \\
+                  & $\varepsilon$          & 0.01--1 (log scale)      & 0.042 & 0.042 \\
+\midrule
+Random forest     & Inputs per split       & 100\%, 80\%, 60\%, 40\%, square root & 80\% & Square root \\
+                  & Maximum depth          & None, 10, 20         & 10 & None \\
+                  & Minimum leaf size      & 1, 2, 3, 5           & 1 & 1 \\
+                  & Bootstrap              & Yes, no              & Yes & No \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Because the search and the evaluation use the same buildings, the tuned errors may be slightly optimistic. To check this, a
+nested CV was also performed. The data were divided into 10 outer folds, and the whole search was repeated
+inside each outer training set, so that the search never saw the test fold.
+
+\subsection{Evaluation on Unseen Building Shapes}
+To measure the error on a new shape, leave-one-shape-out CV was used, which is a form of grouped
+CV~\cite{roberts2017}. Each of the 12 folds holds out all 64 buildings of one shape, and the model is trained on the
+other 11 shapes. A shape is identified by its relative compactness, which has a different value for each of
+the 12 shapes.
+
+The six untuned models and the three tuned models were tested in this way. After that, $k$-NN, RF, gradient boosting and SVR
+were tuned again with a search that also used grouped CV, so that the search preferred settings that work on new
+shapes. This was done as a nested CV: for each left-out shape, the search used only the other 11 shapes,
+divided into four groups.
+
+% ---------------------------------------------------------------------
+\section{Experimental Results}
+\label{sec:results}
+\subsection{Untuned Models}
+Fig.~\ref{fig:models} compares the MAE of the six untuned models, and the upper part of Table~\ref{tab:random}
+gives all three error measures. The RF had the lowest MAE for both loads (0.31 for HL and 0.98 for
+CL), followed closely by gradient boosting. For CL, gradient boosting had a lower MSE than the RF (2.26 versus
+2.59), so it made fewer large errors. SVR was third, and $k$-NN and the two linear models had much larger errors.
+This agrees with the nonlinear relationships in Fig.~\ref{fig:scatter}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/final_model_comparison.pdf}
+\caption{MAE of the untuned models in 10-fold CV repeated 100 times. The error bars show the standard
+deviation over the test folds.}
+\label{fig:models}
+\end{figure*}
+
+The errors of the two linear models are close to those of the IRLS model in~\cite{tsanas2012}, which indicates that the
+evaluation protocol was reproduced correctly. The RF in this project has a lower error than the RF
+in~\cite{tsanas2012}. The reason is not known; possible causes are differences in the settings and in the software.
+
+\begin{table*}[!t]
+\caption{Errors in 10-Fold CV Repeated 100 Times (Mean $\pm$ Standard Deviation)}
+\label{tab:random}
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Heating load} & \multicolumn{3}{c}{Cooling load} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Model & MAE & MSE & MRE (\%) & MAE & MSE & MRE (\%) \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Untuned}} \\
+Linear regression         & $2.09 \pm 0.23$ & $8.70 \pm 1.71$ & $9.86 \pm 0.94$ & $2.27 \pm 0.24$ & $10.35 \pm 2.28$ & $9.00 \pm 0.78$ \\
+Robust linear (Huber)     & $2.03 \pm 0.24$ & $8.89 \pm 1.88$ & $9.43 \pm 0.98$ & $2.20 \pm 0.26$ & $10.70 \pm 2.51$ & $8.44 \pm 0.81$ \\
+$k$-NN                    & $1.42 \pm 0.20$ & $4.95 \pm 1.33$ & $6.33 \pm 0.80$ & $1.66 \pm 0.22$ & $6.33 \pm 1.86$  & $6.58 \pm 0.71$ \\
+SVR                       & $0.54 \pm 0.07$ & $0.62 \pm 0.19$ & $2.80 \pm 0.39$ & $1.13 \pm 0.16$ & $3.17 \pm 0.92$  & $4.40 \pm 0.53$ \\
+Gradient boosting         & $0.33 \pm 0.04$ & $0.22 \pm 0.06$ & $1.53 \pm 0.19$ & $1.02 \pm 0.12$ & $2.26 \pm 0.52$  & $3.69 \pm 0.34$ \\
+Random forest             & $0.31 \pm 0.04$ & $0.21 \pm 0.06$ & $1.32 \pm 0.17$ & $0.98 \pm 0.15$ & $2.59 \pm 0.70$  & $3.37 \pm 0.41$ \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Tuned}} \\
+SVR                       & $0.34 \pm 0.04$ & $0.24 \pm 0.07$ & $1.67 \pm 0.20$ & $0.86 \pm 0.13$ & $2.08 \pm 0.65$  & $3.20 \pm 0.39$ \\
+Random forest             & $0.31 \pm 0.04$ & $0.22 \pm 0.06$ & $1.35 \pm 0.17$ & $0.93 \pm 0.14$ & $2.31 \pm 0.73$  & $3.36 \pm 0.40$ \\
+Gradient boosting         & $\mathbf{0.20 \pm 0.03}$ & $\mathbf{0.10 \pm 0.05}$ & $\mathbf{1.01 \pm 0.16}$ & $\mathbf{0.37 \pm 0.06}$ & $\mathbf{0.33 \pm 0.20}$ & $\mathbf{1.45 \pm 0.19}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Reference study~\cite{tsanas2012}}} \\
+IRLS                      & $2.14 \pm 0.24$ & $9.87 \pm 2.41$ & $10.09 \pm 1.01$ & $2.21 \pm 0.28$ & $11.46 \pm 3.63$ & $9.41 \pm 0.80$ \\
+Random forest             & $0.51 \pm 0.11$ & $1.03 \pm 0.54$ & $2.18 \pm 0.64$ & $1.42 \pm 0.25$ & $6.59 \pm 1.56$  & $4.62 \pm 0.70$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Tuned Models}
+The middle part of Table~\ref{tab:random} shows the tuned models. Gradient boosting gained the most from
+tuning: its MAE decreased from 0.33 to 0.20 for HL and from 1.02 to 0.37 for CL, and it became the best model
+on all three measures. The selected settings use 1000 trees instead of 100 and deeper trees (depth 4 for HL and 6
+for CL). Deeper trees can represent interactions between more inputs. SVR
+also improved, from 0.54 to 0.34 for HL and from 1.13 to 0.86 for CL. The RF changed very little, so its
+initial settings were already suitable.
+
+Table~\ref{tab:nested} compares the tuned errors with the nested CV. They agree within 0.02, except for gradient
+boosting on CL, where the nested MAE is 0.41 instead of 0.37. Choosing the settings on the same data
+therefore made this result look slightly better than it is. The nested values, 0.21 for HL and 0.41 for CL, are
+used as the fairer estimate for tuned gradient boosting. This model remains clearly the best.
+
+\begin{table}[!t]
+\caption{MAE of the Tuned Models: Repeated CV and Nested CV}
+\label{tab:nested}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Heating load} & \multicolumn{2}{c}{Cooling load} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & Repeated & Nested & Repeated & Nested \\
+\midrule
+Gradient boosting  & \textbf{0.20} & \textbf{0.21} & \textbf{0.37} & \textbf{0.41} \\
+SVR                & 0.34 & 0.34 & 0.86 & 0.87 \\
+Random forest      & 0.31 & 0.31 & 0.93 & 0.95 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize The nested CV uses a single set of 10 outer folds, so it is noisier than the repeated CV.
+\end{table}
+
+\subsection{Comparison With Published Results}
+Table~\ref{tab:sota} compares tuned gradient boosting with the published results that could be checked in the
+original papers. Its nested MAE is less than half of that of the RF in~\cite{tsanas2012} for HL (0.21 versus
+0.51) and less than one third for CL (0.41 versus 1.42). It is also lower than the MAE of the genetic
+programming method of~\cite{castelli2015}. The comparison with~\cite{zegklitz2017} is only approximate, because that study
+used 70/30 splits and reported medians, but the RMSE for CL is clearly lower (0.57 versus 1.28).
+
+\begin{table}[!t]
+\caption{Comparison With Published Results on the Same Dataset}
+\label{tab:sota}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{MAE} & \multicolumn{2}{c}{RMSE} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Study and method & Protocol & HL & CL & HL & CL \\
+\midrule
+\cite{tsanas2012} IRLS                & A & 2.14 & 2.21 & 3.14$^*$ & 3.39$^*$ \\
+\cite{tsanas2012} RF                  & A & 0.51 & 1.42 & 1.01$^*$ & 2.57$^*$ \\
+\cite{castelli2015} Genetic prog.     & A & 0.51 & 1.18 & --   & --   \\
+\cite{zegklitz2017} RF                & B & --   & --   & 0.51 & 1.63 \\
+\cite{zegklitz2017} SVR               & B & --   & --   & 0.67 & 1.28 \\
+\midrule
+This work, tuned GB                   & A & 0.20 & 0.37 & 0.32$^*$ & 0.57$^*$ \\
+This work, tuned GB                   & C & 0.21 & 0.41 & --   & --   \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize GB: gradient boosting. A: 10-fold CV, 100 repetitions. B: 100 random 70/30 splits (medians).
+C: nested 10-fold CV. $^*$Square root of the mean MSE. The values of~\cite{castelli2015} are medians.
+\end{table}
+
+This comparison does not show that the result is the best one published. Sajjad
+\emph{et al.}~\cite{sajjad2020} list MAE values from other studies, and some of them are lower than those in
+Table~\ref{tab:sota}, down to 0.037 for HL and 0.127 for CL. These values were not included because the
+original papers were not examined, so their protocols and units could not be checked.
+
+\subsection{Unseen Building Shapes}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/final_rf_importance.pdf}
+\caption{Built-in importance of each input in a random forest trained on all buildings. The values for each
+load sum to one.}
+\label{fig:importance}
+\end{figure*}
+
+Table~\ref{tab:unseen} compares the MAE on random splits with the MAE on unseen shapes. Every model was
+worse on unseen shapes. The lowest MAE was 3.46 for HL and 3.75 for CL, which is about 17 and 10 times the
+lowest errors on random splits. The ranking was also reversed. The linear models and $k$-NN, which were
+the weakest models on random splits, became the best. The tree-based models followed, and SVR failed, with
+an MAE above 10. Tuning on random splits made gradient boosting and SVR even worse on new shapes, because
+the tuned settings follow the known shapes more closely.
+
+\begin{table}[!t]
+\caption{MAE on Random Splits and on Unseen Building Shapes}
+\label{tab:unseen}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Heating load} & \multicolumn{2}{c}{Cooling load} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & Random & Unseen & Random & Unseen \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Untuned}} \\
+Linear regression          & 2.09 & 3.51 & 2.27 & 3.93 \\
+Robust linear (Huber)      & 2.03 & 3.49 & 2.20 & 3.75 \\
+$k$-NN                     & 1.42 & 3.46 & 1.66 & 3.93 \\
+Random forest              & 0.31 & 4.26 & 0.98 & 4.95 \\
+Gradient boosting          & 0.33 & 4.06 & 1.02 & 4.47 \\
+SVR                        & 0.54 & 11.33 & 1.13 & 10.52 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Tuned on random splits}} \\
+Random forest              & 0.31 & 4.22 & 0.93 & 4.38 \\
+Gradient boosting          & \textbf{0.20} & 5.26 & \textbf{0.37} & 4.79 \\
+SVR                        & 0.34 & 17.85 & 0.86 & 16.90 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Tuned on grouped splits (nested)}} \\
+$k$-NN                     & -- & 3.34 & -- & \textbf{3.26} \\
+Random forest              & -- & 4.17 & -- & 4.50 \\
+Gradient boosting          & -- & 3.92 & -- & 4.71 \\
+SVR                        & -- & \textbf{3.11} & -- & 3.69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last part of Table~\ref{tab:unseen} shows the models that were tuned with grouped CV. The lowest MAE decreased to 3.11
+for HL (SVR) and 3.26 for CL ($k$-NN). SVR changed the most, from the worst model to the best one for HL.
+The grouped search selected much simpler settings for it ($C \approx 5$ instead of about 2050, and $\gamma
+\approx 0.02$ instead of 0.064). For $k$-NN, it selected 50 neighbors for HL and 100 for CL, so the predictions are
+averages over many similar buildings. The tree-based models gained little or nothing. The settings should therefore be chosen with the same kind of test as the intended use.
+
+Table~\ref{tab:shapes} shows the error on each shape when it is left out. Some shapes are easy: for shapes 0.71 and
+0.69, the RF and gradient boosting are almost as accurate as on random splits. Shapes 0.82 and 0.79 are difficult for all three models, because their
+loads do not follow those of the neighboring shapes. Shape 0.79 has the highest mean HL (38.61), while its
+neighbors have 25.56 (shape 0.82) and 35.66 (shape 0.76).
+
+\begin{table}[!t]
+\caption{MAE on Each Shape When It Is Left Out of the Training Data}
+\label{tab:shapes}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Heating load} & \multicolumn{3}{c}{Cooling load} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Shape & Storeys & LR & RF & GB & LR & RF & GB \\
+\midrule
+0.98 & 2 & 1.44 & 3.70  & 3.99  & 1.79  & 4.34  & 4.46 \\
+0.90 & 2 & 2.36 & 4.15  & 3.91  & 2.64  & 4.15  & 3.97 \\
+0.86 & 2 & 1.19 & 0.72  & 0.69  & 2.52  & 1.56  & 1.35 \\
+0.82 & 2 & 8.29 & 9.48  & 9.78  & 7.89  & 7.62  & 10.05 \\
+0.79 & 2 & 9.28 & 13.04 & 12.95 & 8.78  & 12.23 & 12.19 \\
+0.76 & 2 & 8.52 & 1.71  & 8.95  & 10.05 & 7.36  & 7.88 \\
+0.74 & 1 & 1.85 & 10.57 & 14.40 & 1.04  & 9.59  & 5.38 \\
+0.71 & 1 & 1.08 & 0.26  & 0.30  & 0.78  & 0.34  & 0.33 \\
+0.69 & 1 & 1.15 & 0.42  & 0.38  & 0.87  & 0.41  & 0.43 \\
+0.66 & 1 & 1.61 & 1.40  & 2.45  & 1.04  & 2.27  & 2.02 \\
+0.64 & 1 & 2.62 & 3.30  & 3.03  & 4.40  & 4.60  & 4.48 \\
+0.62 & 1 & 2.74 & 2.34  & 2.33  & 5.39  & 4.98  & 4.98 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize Shapes are identified by relative compactness. LR: linear regression. RF: untuned random forest.
+GB: gradient boosting tuned on random splits.
+\end{table}
+
+Shape 0.74 shows a weakness of the tree-based models. Linear regression predicts its HL well (MAE 1.85),
+but the RF and gradient boosting do not (10.57 and 14.40). This is the most compact one-storey shape, so its
+compactness and surface area lie at the border between the one-storey and the two-storey shapes. To examine this, the 300 trees of the RF for HL were
+grouped by the input used in their first split. The 151 trees that split first on surface area or compactness placed the
+shape with the two-storey buildings and predicted a mean HL of about 33. The 149 trees that split first on roof area or height
+predicted about 12, which is close to the true mean of 11.89. The redundant shape inputs are therefore harmful here.
+
+\subsection{Input Importance}
+Fig.~\ref{fig:importance} shows the built-in importance of an untuned RF trained on all buildings, which
+measures how much each input reduces the squared error over all splits. The inputs that describe the shape
+(relative compactness, surface area, roof area and overall height) received most of the importance for both
+loads. Relative compactness and surface area carry the same information, so the RF divides
+their importance between them, and the order of the two should not be interpreted. Orientation
+received almost no importance, which agrees with the correlation analysis.
+
+In~\cite{tsanas2012}, glazing area was the most important input for both loads. In Fig.~\ref{fig:importance}, it is only in fifth
+place. The two studies use different importance measures, so the values cannot be compared directly, and
+the disagreement was not resolved in this project.
+
+% ---------------------------------------------------------------------
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+Six regression models were compared for predicting the heating and cooling loads of residential buildings. On random splits, tuned gradient
+boosting was the most successful model, with a nested MAE of 0.21 for HL and 0.41 for CL. Both values are lower than
+those of the reference study~\cite{tsanas2012} and of the genetic programming study~\cite{castelli2015}.
+
+The test on unseen shapes led to a different conclusion. The lowest errors were about 3.1 for HL and 3.3 for CL,
+and the models that were best on random splits were not the best on new shapes. The recommended model
+therefore depends on the use. For new orientations and glazing options of a known shape, tuned gradient boosting is recommended. For a new
+shape, SVR (for HL) or $k$-NN (for CL) tuned with grouped CV is the best choice among the tested models, but
+the larger error must be taken into account.
+
+The project also has limitations. The loads are simulated and not measured. With only 12 shapes, the estimates for unseen shapes are uncertain,
+and the error depends strongly on which shape is left out. The nested CV was not repeated.
+
+The following steps could improve the results:
+\begin{itemize}
+\item \emph{Redundant inputs:} remove relative compactness and surface area for the tree-based models, so
+that they must split on roof area or height. This may correct the failure on shape 0.74.
+\item \emph{Input importance:} compute the permutation importance of the tuned models and add a random probe
+input, as in~\cite{tsanas2012}, to examine the disagreement on glazing area.
+\item \emph{Encoding:} use one-hot encoding for orientation and glazing area distribution, which may help the linear models.
+\item \emph{Multi-output model:} train a single model for both loads, since they are strongly correlated.
+\item \emph{More shapes:} simulate additional building shapes. The results suggest that the number of
+shapes, and not the choice of model, is the main limit for new designs.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section*{Acknowledgment}
+% The course requires this section. Replace the note below before submitting.
+\textcolor{red}{[To be completed by the author before submission: which AI tools were used and how they were used for the
+literature survey, code writing, report writing and the presentation, and a statement that all suggestions
+were reviewed and their correctness was validated.]}
+
+% ---------------------------------------------------------------------
+\begin{thebibliography}{14}
+
+\bibitem{tsanas2012}
+A.~Tsanas and A.~Xifara, ``Accurate quantitative estimation of energy performance of residential
+buildings using statistical machine learning tools,'' \emph{Energy Build.}, vol.~49, pp.~560--567,
+2012, doi: 10.1016/j.enbuild.2012.03.003.
+
+\bibitem{uci2012}
+A.~Tsanas and A.~Xifara, ``Energy Efficiency,'' UCI Machine Learning Repository, 2012.
+[Online]. Available: \url{https://doi.org/10.24432/C51307}
+
+\bibitem{geron2022}
+A.~G\'{e}ron, \emph{Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow}, 3rd~ed.
+Sebastopol, CA, USA: O'Reilly Media, 2022.
+
+\bibitem{yu2010}
+Z.~Yu, F.~Haghighat, B.~C.~M. Fung, and H.~Yoshino, ``A decision tree method for building energy
+demand modeling,'' \emph{Energy Build.}, vol.~42, no.~10, pp.~1637--1646, 2010,
+doi: 10.1016/j.enbuild.2010.04.006.
+
+\bibitem{dong2005}
+B.~Dong, C.~Cao, and S.~E. Lee, ``Applying support vector machines to predict building energy
+consumption in tropical region,'' \emph{Energy Build.}, vol.~37, no.~5, pp.~545--553, 2005,
+doi: 10.1016/j.enbuild.2004.09.009.
+
+\bibitem{catalina2008}
+T.~Catalina, J.~Virgone, and E.~Blanco, ``Development and validation of regression models to predict
+monthly heating demand for residential buildings,'' \emph{Energy Build.}, vol.~40, no.~10,
+pp.~1825--1832, 2008, doi: 10.1016/j.enbuild.2008.04.001.
+
+\bibitem{castelli2015}
+M.~Castelli, L.~Trujillo, L.~Vanneschi, and A.~Popovi\v{c}, ``Prediction of energy performance of
+residential buildings: A genetic programming approach,'' \emph{Energy Build.}, vol.~102, pp.~67--74,
+2015, doi: 10.1016/j.enbuild.2015.05.013.
+
+\bibitem{zegklitz2017}
+J.~\v{Z}egklitz and P.~Po\v{s}\'{\i}k, ``Symbolic regression algorithms with built-in linear
+regression,'' 2017, arXiv:1701.03641. [Online]. Available: \url{https://arxiv.org/abs/1701.03641}
+
+\bibitem{yazici2018}
+M.~T. Yazici, S.~Basurra, and M.~M. Gaber, ``Edge machine learning: Enabling smart Internet of Things
+applications,'' \emph{Big Data Cogn. Comput.}, vol.~2, no.~3, Art. no.~26, 2018,
+doi: 10.3390/bdcc2030026.
+
+\bibitem{sajjad2020}
+M.~Sajjad \emph{et al.}, ``Towards efficient building designing: Heating and cooling load prediction
+via multi-output model,'' \emph{Sensors}, vol.~20, no.~22, Art. no.~6419, 2020,
+doi: 10.3390/s20226419.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.},
+vol.~12, pp.~2825--2830, 2011. [Online]. Available: \url{https://jmlr.org/papers/v12/pedregosa11a.html}
+
+\bibitem{breiman2001}
+L.~Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol.~45, no.~1, pp.~5--32, 2001,
+doi: 10.1023/A:1010933404324.
+
+\bibitem{friedman2001}
+J.~H. Friedman, ``Greedy function approximation: A gradient boosting machine,''
+\emph{Ann. Statist.}, vol.~29, no.~5, pp.~1189--1232, 2001, doi: 10.1214/aos/1013203451.
+
+\bibitem{roberts2017}
+D.~R. Roberts \emph{et al.}, ``Cross-validation strategies for data with temporal, spatial,
+hierarchical, or phylogenetic structure,'' \emph{Ecography}, vol.~40, no.~8, pp.~913--929, 2017,
+doi: 10.1111/ecog.02881.
+
+\end{thebibliography}
+
+\end{document}
