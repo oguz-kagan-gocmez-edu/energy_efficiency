@@ -16,13 +16,13 @@ the Zoom call. Only the slides are shared with the audience.
   notes on a second device.
 - Camera on, face visible, good light in front of you. Mute notifications.
 - Keep the final report PDF open in another window for questions.
-- Target: 13 minutes. If you are behind, shorten slide 11 (say only the last paragraph).
+- Target: 13 minutes. If you are behind, shorten slide 10 (say only the last paragraph).
 
 **SAY** (about 35 s)
 
 Hello, my name is Oğuz Kağan Göçmez, and this is my final presentation for the EE 311 course project. I worked
 on this project alone. The topic is predicting the heating load and the cooling load of residential buildings
-with machine learning. I will start with the goal and the schedule. Then I will go through the data, the models
+with machine learning. I will start with the goal. Then I will go through the data, the models
 and the results, and I will finish with what I learned.
 
 ## Slide 2: Goal: estimate two energy loads from eight design choices
@@ -45,18 +45,7 @@ well the models work on a building shape they have never seen.
 - Units: the papers I read do not all state a unit; Sajjad et al. use kWh/m². The errors are in the same unit as the loads.
 - The buildings were simulated in Ecotect for the climate of Athens.
 
-## Slide 3: Subtasks and final schedule
-
-**SAY** (about 30 s)
-
-This table shows the subtasks with the planned week and the week in which each was completed. Since I am the only
-team member, I was responsible for all of them. Week 1 started on October 19.
-
-The modelling work went faster than planned, while the midterm report and the final run with one hundred
-repetitions came later. The input importance analysis is only partly finished, and I will come back to that in the
-future work. The presentation was planned for week 7 and is now held online today.
-
-## Slide 4: 768 buildings, but only 12 different shapes
+## Slide 3: 768 buildings, but only 12 different shapes
 
 **SAY** (about 1 min 10 s)
 
@@ -78,7 +67,7 @@ to scale, and I did this inside the training folds, so that no information leaks
 - All buildings have the same volume, 771.75 m³.
 - Mean heating load: 13.34 for one-storey and 31.28 for two-storey buildings.
 
-## Slide 5: Height and roof area relate most strongly to the loads
+## Slide 4: Height and roof area relate most strongly to the loads
 
 **SAY** (about 1 min)
 
@@ -99,7 +88,7 @@ when only the orientation changes. The effect does not go in one direction, so t
 - Example: shape 0.79 without windows has a cooling load of about 38–39 for orientations 2 and 5, but about 31 for
   orientations 3 and 4.
 
-## Slide 6: Six models, tested like the reference paper
+## Slide 5: Six models, tested like the reference paper
 
 **SAY** (about 1 min)
 
@@ -120,7 +109,7 @@ size of the error. Lower is better.
   trees of depth 3. Everything else is the scikit-learn default.
 - A separate model is trained for each load.
 
-## Slide 7: Before tuning, tree-based models are the most accurate
+## Slide 6: Before tuning, tree-based models are the most accurate
 
 **SAY** (about 50 s)
 
@@ -139,7 +128,7 @@ I do not know the exact reason; the settings and the software may be different.
   errors.
 - MRE of the untuned random forest: 1.32% heating, 3.37% cooling.
 
-## Slide 8: Tuning makes gradient boosting the clear winner
+## Slide 7: Tuning makes gradient boosting the clear winner
 
 **SAY** (about 1 min 05 s)
 
@@ -160,7 +149,7 @@ the best.
 - SVR: C ≈ 2050, gamma ≈ 0.064, epsilon ≈ 0.042.
 - The nested CV uses a single 10-fold split, so it is noisier than the repeated CV.
 
-## Slide 9: The errors are lower than in the reference paper
+## Slide 8: The errors are lower than in the reference paper
 
 **SAY** (about 55 s)
 
@@ -180,7 +169,7 @@ means.
 - Lower values listed by Sajjad et al. go down to 0.037 heating and 0.127 cooling, with unchecked protocols. Some
   of Sajjad et al.'s own numbers are inconsistent (an RMSE smaller than the MAE), so I did not use them.
 
-## Slide 10: On a shape it has never seen, every model gets much worse
+## Slide 9: On a shape it has never seen, every model gets much worse
 
 **SAY** (about 1 min 25 s)
 
@@ -204,7 +193,7 @@ regression failed completely, with an error of almost 18.
 - None of the five papers I read tests on unseen shapes; this is my own addition.
 - The original paper itself warns that the models work only for buildings that resemble the training data.
 
-## Slide 11: Why trees fail on shape 0.74
+## Slide 10: Why trees fail on shape 0.74
 
 **SAY** (about 1 min 10 s)
 
@@ -225,7 +214,7 @@ value is 11.9. So the forest averages one right answer and one wrong answer.
 - Shapes 0.82 and 0.79 are hard for every model: their loads do not follow their neighbours (0.79 has the highest
   mean heating load, 38.6).
 
-## Slide 12: Tuning for new shapes helps a little
+## Slide 11: Tuning for new shapes helps a little
 
 **SAY** (about 1 min 05 s)
 
@@ -244,7 +233,7 @@ splits. I think the reason is that 12 shapes do not give enough variety.
 - The search was nested: for each left-out shape, it used only the other 11 shapes, in 4 groups.
 - k-NN chose 50 neighbours for heating and 100 for cooling. The tree models gained little.
 
-## Slide 13: What I learned, and what comes next
+## Slide 12: What I learned, and what comes next
 
 **SAY** (about 1 min 10 s)
 
@@ -263,7 +252,7 @@ does not agree with the original paper. But the most useful step would be to sim
 - Limitations: the loads are simulated, not measured; with only 12 shapes the unseen-shape errors are uncertain;
   the nested CV was not repeated.
 
-## Slide 14: Thank you. Questions?
+## Slide 13: Thank you. Questions?
 
 **SAY** (about 10 s)
 
